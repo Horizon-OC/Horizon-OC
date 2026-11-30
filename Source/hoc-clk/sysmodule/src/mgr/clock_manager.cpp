@@ -265,20 +265,18 @@ namespace mgr {
                     u32 hz;
                     HocClkConfigValue kval;
                 } eristaGpuVoltMap[] = {
-                    { 76800000, KipConfigValue_g_volt_e_76800 },     { 115200000, KipConfigValue_g_volt_e_115200 },
-                    { 153600000, KipConfigValue_g_volt_e_153600 },   { 192000000, KipConfigValue_g_volt_e_192000 },
-                    { 230400000, KipConfigValue_g_volt_e_230400 },   { 268800000, KipConfigValue_g_volt_e_268800 },
-                    { 307200000, KipConfigValue_g_volt_e_307200 },   { 345600000, KipConfigValue_g_volt_e_345600 },
-                    { 384000000, KipConfigValue_g_volt_e_384000 },   { 422400000, KipConfigValue_g_volt_e_422400 },
-                    { 460800000, KipConfigValue_g_volt_e_460800 },   { 499200000, KipConfigValue_g_volt_e_499200 },
-                    { 537600000, KipConfigValue_g_volt_e_537600 },   { 576000000, KipConfigValue_g_volt_e_576000 },
-                    { 614400000, KipConfigValue_g_volt_e_614400 },   { 652800000, KipConfigValue_g_volt_e_652800 },
-                    { 691200000, KipConfigValue_g_volt_e_691200 },   { 729600000, KipConfigValue_g_volt_e_729600 },
-                    { 768000000, KipConfigValue_g_volt_e_768000 },   { 806400000, KipConfigValue_g_volt_e_806400 },
-                    { 844800000, KipConfigValue_g_volt_e_844800 },   { 883200000, KipConfigValue_g_volt_e_883200 },
-                    { 921600000, KipConfigValue_g_volt_e_921600 },   { 960000000, KipConfigValue_g_volt_e_960000 },
-                    { 998400000, KipConfigValue_g_volt_e_998400 },   { 1036800000, KipConfigValue_g_volt_e_1036800 },
-                    { 1075200000, KipConfigValue_g_volt_e_1075200 },
+                    { 76800000, KipConfigValue_g_volt_e_76800 },     { 153600000, KipConfigValue_g_volt_e_153600 },
+                    { 230400000, KipConfigValue_g_volt_e_230400 },   { 307200000, KipConfigValue_g_volt_e_307200 },
+                    { 384000000, KipConfigValue_g_volt_e_384000 },   { 460800000, KipConfigValue_g_volt_e_460800 },
+                    { 537600000, KipConfigValue_g_volt_e_537600 },   { 614400000, KipConfigValue_g_volt_e_614400 },
+                    { 691200000, KipConfigValue_g_volt_e_691200 },   { 768000000, KipConfigValue_g_volt_e_768000 },
+                    { 844800000, KipConfigValue_g_volt_e_844800 },   { 921600000, KipConfigValue_g_volt_e_921600 },
+                    { 960000000, KipConfigValue_g_volt_e_960000 },   { 998400000, KipConfigValue_g_volt_e_998400 },
+                    { 1036800000, KipConfigValue_g_volt_e_1036800 }, { 1075200000, KipConfigValue_g_volt_e_1075200 },
+                    { 1113600000, KipConfigValue_g_volt_e_1113600 }, { 1152000000, KipConfigValue_g_volt_e_1152000 },
+                    { 1190400000, KipConfigValue_g_volt_e_1190400 }, { 1228800000, KipConfigValue_g_volt_e_1228800 },
+                    { 1267200000, KipConfigValue_g_volt_e_1267200 }, { 1305600000, KipConfigValue_g_volt_e_1305600 },
+                    { 1344000000, KipConfigValue_g_volt_e_1344000 }, { 1382400000, KipConfigValue_g_volt_e_1382400 },
                 };
                 bool skip = false;
                 for (auto &entry : eristaGpuVoltMap) {
@@ -379,7 +377,7 @@ namespace mgr {
     }
 
     u32 ClampGpuVoltage(u32 voltage) {
-        static const u32 maxGpuVoltage = board::GetSocType() == HocClkSocType_Mariko ? 960 : 995;
+        static const u32 maxGpuVoltage = 1525;
         return std::min(voltage, maxGpuVoltage);
     }
 

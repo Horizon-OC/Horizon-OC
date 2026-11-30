@@ -148,20 +148,20 @@ namespace ams::ldr::hoc::pcv {
         }
 
         Validator validators[] = {
-            { C.eristaCpuBoostClock, 1020'000, 2397'000, panic::Cpu, true, "eristaCpuBoostClock" },
-            { C.marikoCpuBoostClock, 1020'000, 2805'000, panic::Cpu, true, "marikoCpuBoostClock" },
-            { C.eristaCpuMaxVolt,        1000,     1260, panic::Cpu, false, "eristaCpuMaxVolt"    },
-            { C.marikoCpuMaxVolt,        1000,     1235, panic::Cpu, false, "marikoCpuMaxVolt"    },
+            { C.eristaCpuBoostClock, 1020'000, 2601'000, panic::Cpu, true, "eristaCpuBoostClock" },
+            { C.marikoCpuBoostClock, 1020'000, 3009'000, panic::Cpu, true, "marikoCpuBoostClock" },
+            { C.eristaCpuMaxVolt,        1000,     1395, panic::Cpu, false, "eristaCpuMaxVolt"    },
+            { C.marikoCpuMaxVolt,        1000,     1375, panic::Cpu, false, "marikoCpuMaxVolt"    },
             { eristaCpuDvfsMaxFreq,  1785'000, 2397'000, panic::Cpu, false, "eristaCpuDvfsMaxFreq"},
-            { marikoCpuDvfsMaxFreq,  1785'000, 2805'000, panic::Cpu, false, "marikoCpuDvfsMaxFreq"},
-            { C.commonEmcMemVolt,     912'500, 1350'000, panic::Emc, false, "commonEmcMemVolt"    }, /* Official vmax for the RAMs is 1400-1500mV */
+            { marikoCpuDvfsMaxFreq,  1785'000, 3009'000, panic::Cpu, false, "marikoCpuDvfsMaxFreq"},
+            { C.commonEmcMemVolt,     912'500, 1500'000, panic::Emc, false, "commonEmcMemVolt"    }, /* Official vmax for the RAMs is 1400-1500mV */
             { C.eristaEmcMaxClock,   1600'000, 2600'000, panic::Emc, false, "eristaEmcMaxClock"   },
             { C.marikoEmcMaxClock,   1600'000, 3500'000, panic::Emc, false, "marikoEmcMaxClock"   },
-            { C.marikoEmcVddqVolt,    400'000,  750'000, panic::Emc, false, "marikoEmcVddqVolt"   },
-            { C.marikoSocVmax,           1000,     1200, panic::Emc, false, "marikoSocVmax"       },
-            { eristaGpuDvfsMaxFreq,   768'000, 1152'000, panic::Gpu, false, "eristaGpuDvfsMaxFreq"},
-            { marikoGpuDvfsMaxFreq,   768'000, 1574'400, panic::Gpu, false, "marikoGpuDvfsMaxFreq"},
-            { C.marikoGpuVmax,            800,      995, panic::Gpu, false, "marikoGpuVmax"       }, /* Official GPU vMax is 1050mV */
+            { C.marikoEmcVddqVolt,    400'000, 1500'000, panic::Emc, false, "marikoEmcVddqVolt"   },
+            { C.marikoSocVmax,           1000,     1300, panic::Emc, false, "marikoSocVmax"       },
+            { eristaGpuDvfsMaxFreq,   768'000, 1383'000, panic::Gpu, false, "eristaGpuDvfsMaxFreq"},
+            { marikoGpuDvfsMaxFreq,   768'000, 1767'000, panic::Gpu, false, "marikoGpuDvfsMaxFreq"},
+            { C.marikoGpuVmax,            800,     1525, panic::Gpu, false, "marikoGpuVmax"       }, /* Official GPU vMax is 1050mV */
         };
 
         for (auto &v : validators) {

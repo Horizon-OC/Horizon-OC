@@ -76,7 +76,6 @@ namespace ams::ldr::hoc::pcv::erista {
     Result GpuFreqMaxAsm(u32 *ptr32);
     Result GpuFreqPllMax(u32 *ptr);
 
-    // patch out 1305MHz limit on erista, don't use this!
-    // Result GpuFreqPllLimit(u32 *ptr);
+    Result GpuFreqPllLimit(u32 *ptr);
 
 }

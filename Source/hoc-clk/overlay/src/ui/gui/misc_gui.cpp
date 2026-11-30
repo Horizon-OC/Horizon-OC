@@ -1104,7 +1104,7 @@ class DisplaySubMenuGui : public MiscGui {
             });
             warningTextDV->setBoundaries(0, 0, tsl::cfg::FramebufferWidth, 110);
             this->listElement->addItem(warningTextDV);
-            addConfigButton(HocClkConfigValue_DisplayVoltage, "Display Voltage", ValueRange(800, 1200, 25, " mV", 1), "Display Voltage",
+            addConfigButton(HocClkConfigValue_DisplayVoltage, "Display Voltage", ValueRange(800, 1325, 25, " mV", 1), "Display Voltage",
                             &thresholdsDisabled, {}, {}, false);
         }
     }
@@ -1209,6 +1209,10 @@ class RamSubmenuGui : public MiscGui {
                 NamedValue("1150 mV", 1150),
                 NamedValue("1175 mV", 1175),
                 NamedValue("1200 mV", 1200),
+                NamedValue("1225 mV", 1225),
+                NamedValue("1250 mV", 1250),
+                NamedValue("1275 mV", 1275),
+                NamedValue("1300 mV", 1300),
             };
             ValueThresholds marikovmaxT(1075, 1150);
 
@@ -1224,12 +1228,12 @@ class RamSubmenuGui : public MiscGui {
         };
 
         ValueThresholds vdd2Thresholds(IsMariko() ? 1212500 : 1237500, IsMariko() ? 1250000 : 1275000);
-        addConfigButton(KipConfigValue_commonEmcMemVolt, "RAM VDD2 Voltage", ValueRange(912500, IsMariko() ? 1275000 : 1350000, 12500, "mV", 1000, 1), "Voltage",
+        addConfigButton(KipConfigValue_commonEmcMemVolt, "RAM VDD2 Voltage", ValueRange(912500, 1500000, 12500, "mV", 1000, 1), "Voltage",
                         &vdd2Thresholds, emc_voltage_label, noNamedValues, false, true);
 
         if (IsMariko()) {
             ValueThresholds vddqThresholds(675000, 725000);
-            addConfigButton(KipConfigValue_marikoEmcVddqVolt, "RAM VDDQ Voltage", ValueRange(400000, 750000, 5000, "mV", 1000), "RAM VDDQ Voltage",
+            addConfigButton(KipConfigValue_marikoEmcVddqVolt, "RAM VDDQ Voltage", ValueRange(400000, 1500000, 5000, "mV", 1000), "RAM VDDQ Voltage",
                             &vddqThresholds, {}, {}, false, true);
         }
 
@@ -2398,20 +2402,20 @@ class CpuSubmenuGui : public MiscGui {
             addConfigButton(KipConfigValue_tableConf, "CPU UV Table", ValueRange(0, 12, 1, "", 0), "CPU UV Table", &thresholdsDisabled, {},
                             marikoTableConf, false, true);
 
-            addConfigButton(KipConfigValue_marikoCpuLowVmin, "CPU Low VMIN", ValueRange(490, 750, 5, "mV", 1), "CPU VMIN", &thresholdsDisabled, {},
+            addConfigButton(KipConfigValue_marikoCpuLowVmin, "CPU Low VMIN", ValueRange(500, 750, 5, "mV", 1), "CPU VMIN", &thresholdsDisabled, {},
                             {}, false, true);
 
-            addConfigButton(KipConfigValue_marikoCpuHighVmin, "CPU High VMIN", ValueRange(650, 900, 5, "mV", 1), "CPU VMIN", &thresholdsDisabled, {},
+            addConfigButton(KipConfigValue_marikoCpuHighVmin, "CPU High VMIN", ValueRange(620, 900, 5, "mV", 1), "CPU VMIN", &thresholdsDisabled, {},
                             {}, false, true);
 
             ValueThresholds mCpuVoltThresholds(1160, 1180);
-            addConfigButton(KipConfigValue_marikoCpuMaxVolt, "CPU Max Voltage", ValueRange(1000, 1235, 5, "mV", 1), "CPU Max Voltage",
+            addConfigButton(KipConfigValue_marikoCpuMaxVolt, "CPU Max Voltage", ValueRange(1000, 1375, 5, "mV", 1), "CPU Max Voltage",
                             &mCpuVoltThresholds, {}, {}, false, true);
 
             std::vector<NamedValue> maxClkOptions = {
                 NamedValue("1963 MHz", 1963500, "Rating"), NamedValue("2091 MHz", 2091000), NamedValue("2193 MHz", 2193000), NamedValue("2295 MHz", 2295000),
                 NamedValue("2397 MHz", 2397000, "Safe Max"), NamedValue("2499 MHz", 2499000, "Unsafe Max"), NamedValue("2601 MHz", 2601000), NamedValue("2703 MHz", 2703000),
-                NamedValue("2805 MHz", 2805000, "Absolute Max"),
+                NamedValue("2805 MHz", 2805000), NamedValue("2907 MHz", 2907000, "Absolute Max"),
             };
 
             addConfigButton(KipConfigValue_marikoCpuMaxClock, "CPU Max Clock", ValueRange(0, 0, 1, "", 1), "CPU Max Clock",
@@ -2451,12 +2455,13 @@ class CpuSubmenuGui : public MiscGui {
                             false, true);
 
             ValueThresholds eCpuVoltThresholds(1235, 1260);
-            addConfigButton(KipConfigValue_eristaCpuMaxVolt, "CPU Max Voltage", ValueRange(1120, 1260, 5, "mV", 1), "CPU Max Voltage",
+            addConfigButton(KipConfigValue_eristaCpuMaxVolt, "CPU Max Voltage", ValueRange(1120, 1395, 5, "mV", 1), "CPU Max Voltage",
                             &eCpuVoltThresholds, {}, {}, false, true);
 
             std::vector<NamedValue> maxClkOptions = {
                 NamedValue("1785 MHz", 1785, "Rating"), NamedValue("1887 MHz", 1887), NamedValue("1989 MHz", 1989), NamedValue("2091 MHz", 2091),
                 NamedValue("2193 MHz", 2193), NamedValue("2295 MHz", 2295), NamedValue("2397 MHz", 2397),
+                NamedValue("2499 MHz", 2499), NamedValue("2601 MHz", 2601, "Absolute Max"),
             };
             ValueThresholds eCpuMaxClockThresholds(1785, 2091);
             addConfigButton(HocClkConfigValue_EristaMaxCpuClock, "CPU Max Clock", ValueRange(0, 0, 1, "", 1), "CPU Max Clock",
@@ -2464,6 +2469,7 @@ class CpuSubmenuGui : public MiscGui {
             std::vector<NamedValue> ClkOptionsE = {
                 NamedValue("1785 MHz", 1785000), NamedValue("1887 MHz", 1887000), NamedValue("1989 MHz", 1989000), NamedValue("2091 MHz", 2091000),
                 NamedValue("2193 MHz", 2193000), NamedValue("2295 MHz", 2295000), NamedValue("2397 MHz", 2397000),
+                NamedValue("2499 MHz", 2499000), NamedValue("2601 MHz", 2601000),
             };
             addConfigButton(KipConfigValue_eristaCpuBoostClock, "CPU Boost Clock", ValueRange(0, 0, 1, "", 1), "CPU Boost Clock",
                             this->configList->values[KipConfigValue_eristaCpuUV] ? &eCpuClockThresholdsUV : &eCpuClockThresholds, {}, ClkOptionsE,
@@ -2516,6 +2522,10 @@ class GpuSubmenuGui : public MiscGui {
             NamedValue("HiOPT Table", 2),
         };
         std::vector<NamedValue> mGpuVoltsVmin = {
+            NamedValue("400mV", 400), NamedValue("405mV", 405), NamedValue("410mV", 410), NamedValue("415mV", 415), NamedValue("420mV", 420),
+            NamedValue("425mV", 425), NamedValue("430mV", 430), NamedValue("435mV", 435), NamedValue("440mV", 440), NamedValue("445mV", 445),
+            NamedValue("450mV", 450), NamedValue("455mV", 455), NamedValue("460mV", 460), NamedValue("465mV", 465), NamedValue("470mV", 470),
+            NamedValue("475mV", 475),
             NamedValue("480mV", 480), NamedValue("485mV", 485), NamedValue("490mV", 490), NamedValue("495mV", 495), NamedValue("500mV", 500),
             NamedValue("505mV", 505), NamedValue("510mV", 510), NamedValue("515mV", 515), NamedValue("520mV", 520), NamedValue("525mV", 525),
             NamedValue("530mV", 530), NamedValue("535mV", 535), NamedValue("540mV", 540), NamedValue("545mV", 545), NamedValue("550mV", 550),
@@ -2534,7 +2544,7 @@ class GpuSubmenuGui : public MiscGui {
         if (IsErista()) {
             addConfigButton(KipConfigValue_eristaGpuUV, "GPU Undervolt Table", ValueRange(0, 1, 1, "", 1), "GPU Undervolt Table", &thresholdsDisabled,
                             {}, gpuUvConfE, false, true);
-            addConfigButton(KipConfigValue_eristaGpuVmin, "GPU Minimum Voltage", ValueRange(675, 875, 5, "mV", 1), "GPU Minimum Voltage",
+            addConfigButton(KipConfigValue_eristaGpuVmin, "GPU Minimum Voltage", ValueRange(650, 875, 5, "mV", 1), "GPU Minimum Voltage",
                             &thresholdsDisabled, {}, {}, false, true);
         } else {
             addConfigButton(KipConfigValue_marikoGpuUV, "GPU Undervolt Table", ValueRange(0, 1, 1, "", 1), "GPU Undervolt Table", &thresholdsDisabled,
@@ -2557,7 +2567,7 @@ class GpuSubmenuGui : public MiscGui {
                             false, true);
             ValueThresholds MgpuVmaxThresholds(805, 850);
             if(IsMariko()) {
-                addConfigButton(KipConfigValue_marikoGpuVmax, "GPU Maximum Voltage", ValueRange(800, 995, 5, "mV", 1), "GPU Maximum Voltage",
+                addConfigButton(KipConfigValue_marikoGpuVmax, "GPU Maximum Voltage", ValueRange(800, 1525, 5, "mV", 1), "GPU Maximum Voltage",
                                 &MgpuVmaxThresholds, {}, {}, false, true);
             }
         }
@@ -2687,9 +2697,30 @@ class GpuCustomTableSubmenuGui : public MiscGui {
             NamedValue("870mV", 870),     NamedValue("875mV", 875), NamedValue("880mV", 880), NamedValue("885mV", 885), NamedValue("890mV", 890),
             NamedValue("895mV", 895),     NamedValue("900mV", 900), NamedValue("905mV", 905), NamedValue("910mV", 910), NamedValue("915mV", 915),
             NamedValue("920mV", 920),     NamedValue("925mV", 925), NamedValue("930mV", 930), NamedValue("935mV", 935), NamedValue("940mV", 940),
-            NamedValue("945mV", 945),     NamedValue("950mV", 950), NamedValue("955mV", 955), NamedValue("960mV", 960), NamedValue("965mV", 965),
-            NamedValue("970mV", 970),     NamedValue("975mV", 975), NamedValue("980mV", 980), NamedValue("985mV", 985), NamedValue("990mV", 990),
-            NamedValue("995mV", 995),
+            NamedValue("945mV", 945),     NamedValue("950mV", 950), NamedValue("955mV", 955), NamedValue("960mV", 960),
+            NamedValue("965mV", 965), NamedValue("970mV", 970), NamedValue("975mV", 975), NamedValue("980mV", 980), NamedValue("985mV", 985),
+            NamedValue("990mV", 990), NamedValue("995mV", 995), NamedValue("1000mV", 1000), NamedValue("1005mV", 1005), NamedValue("1010mV", 1010),
+            NamedValue("1015mV", 1015), NamedValue("1020mV", 1020), NamedValue("1025mV", 1025), NamedValue("1030mV", 1030), NamedValue("1035mV", 1035),
+            NamedValue("1040mV", 1040), NamedValue("1045mV", 1045), NamedValue("1050mV", 1050), NamedValue("1055mV", 1055), NamedValue("1060mV", 1060),
+            NamedValue("1065mV", 1065), NamedValue("1070mV", 1070), NamedValue("1075mV", 1075), NamedValue("1080mV", 1080), NamedValue("1085mV", 1085),
+            NamedValue("1090mV", 1090), NamedValue("1095mV", 1095), NamedValue("1100mV", 1100), NamedValue("1105mV", 1105), NamedValue("1110mV", 1110),
+            NamedValue("1115mV", 1115), NamedValue("1120mV", 1120), NamedValue("1125mV", 1125), NamedValue("1130mV", 1130), NamedValue("1135mV", 1135),
+            NamedValue("1140mV", 1140), NamedValue("1145mV", 1145), NamedValue("1150mV", 1150), NamedValue("1155mV", 1155), NamedValue("1160mV", 1160),
+            NamedValue("1165mV", 1165), NamedValue("1170mV", 1170), NamedValue("1175mV", 1175), NamedValue("1180mV", 1180), NamedValue("1185mV", 1185),
+            NamedValue("1190mV", 1190), NamedValue("1195mV", 1195), NamedValue("1200mV", 1200), NamedValue("1205mV", 1205), NamedValue("1210mV", 1210),
+            NamedValue("1215mV", 1215), NamedValue("1220mV", 1220), NamedValue("1225mV", 1225), NamedValue("1230mV", 1230), NamedValue("1235mV", 1235),
+            NamedValue("1240mV", 1240), NamedValue("1245mV", 1245), NamedValue("1250mV", 1250), NamedValue("1255mV", 1255), NamedValue("1260mV", 1260),
+            NamedValue("1265mV", 1265), NamedValue("1270mV", 1270), NamedValue("1275mV", 1275), NamedValue("1280mV", 1280), NamedValue("1285mV", 1285),
+            NamedValue("1290mV", 1290), NamedValue("1295mV", 1295), NamedValue("1300mV", 1300), NamedValue("1305mV", 1305), NamedValue("1310mV", 1310),
+            NamedValue("1315mV", 1315), NamedValue("1320mV", 1320), NamedValue("1325mV", 1325), NamedValue("1330mV", 1330), NamedValue("1335mV", 1335),
+            NamedValue("1340mV", 1340), NamedValue("1345mV", 1345), NamedValue("1350mV", 1350), NamedValue("1355mV", 1355), NamedValue("1360mV", 1360),
+            NamedValue("1365mV", 1365), NamedValue("1370mV", 1370), NamedValue("1375mV", 1375), NamedValue("1380mV", 1380), NamedValue("1385mV", 1385),
+            NamedValue("1390mV", 1390), NamedValue("1395mV", 1395), NamedValue("1400mV", 1400), NamedValue("1405mV", 1405), NamedValue("1410mV", 1410),
+            NamedValue("1415mV", 1415), NamedValue("1420mV", 1420), NamedValue("1425mV", 1425), NamedValue("1430mV", 1430), NamedValue("1435mV", 1435),
+            NamedValue("1440mV", 1440), NamedValue("1445mV", 1445), NamedValue("1450mV", 1450), NamedValue("1455mV", 1455), NamedValue("1460mV", 1460),
+            NamedValue("1465mV", 1465), NamedValue("1470mV", 1470), NamedValue("1475mV", 1475), NamedValue("1480mV", 1480), NamedValue("1485mV", 1485),
+            NamedValue("1490mV", 1490), NamedValue("1495mV", 1495), NamedValue("1500mV", 1500), NamedValue("1505mV", 1505), NamedValue("1510mV", 1510),
+            NamedValue("1515mV", 1515), NamedValue("1520mV", 1520), NamedValue("1525mV", 1525),
         };
 
         std::vector<NamedValue> eGpuVolts = {
@@ -2707,6 +2738,28 @@ class GpuCustomTableSubmenuGui : public MiscGui {
             NamedValue("940mV", 940),     NamedValue("945mV", 945), NamedValue("950mV", 950), NamedValue("955mV", 955), NamedValue("960mV", 960),
             NamedValue("965mV", 965),     NamedValue("970mV", 970), NamedValue("975mV", 975), NamedValue("980mV", 980), NamedValue("985mV", 985),
             NamedValue("990mV", 990),     NamedValue("995mV", 995),
+            NamedValue("1000mV", 1000), NamedValue("1005mV", 1005), NamedValue("1010mV", 1010), NamedValue("1015mV", 1015), NamedValue("1020mV", 1020),
+            NamedValue("1025mV", 1025), NamedValue("1030mV", 1030), NamedValue("1035mV", 1035), NamedValue("1040mV", 1040), NamedValue("1045mV", 1045),
+            NamedValue("1050mV", 1050), NamedValue("1055mV", 1055), NamedValue("1060mV", 1060), NamedValue("1065mV", 1065), NamedValue("1070mV", 1070),
+            NamedValue("1075mV", 1075), NamedValue("1080mV", 1080), NamedValue("1085mV", 1085), NamedValue("1090mV", 1090), NamedValue("1095mV", 1095),
+            NamedValue("1100mV", 1100), NamedValue("1105mV", 1105), NamedValue("1110mV", 1110), NamedValue("1115mV", 1115), NamedValue("1120mV", 1120),
+            NamedValue("1125mV", 1125), NamedValue("1130mV", 1130), NamedValue("1135mV", 1135), NamedValue("1140mV", 1140), NamedValue("1145mV", 1145),
+            NamedValue("1150mV", 1150), NamedValue("1155mV", 1155), NamedValue("1160mV", 1160), NamedValue("1165mV", 1165), NamedValue("1170mV", 1170),
+            NamedValue("1175mV", 1175), NamedValue("1180mV", 1180), NamedValue("1185mV", 1185), NamedValue("1190mV", 1190), NamedValue("1195mV", 1195),
+            NamedValue("1200mV", 1200), NamedValue("1205mV", 1205), NamedValue("1210mV", 1210), NamedValue("1215mV", 1215), NamedValue("1220mV", 1220),
+            NamedValue("1225mV", 1225), NamedValue("1230mV", 1230), NamedValue("1235mV", 1235), NamedValue("1240mV", 1240), NamedValue("1245mV", 1245),
+            NamedValue("1250mV", 1250), NamedValue("1255mV", 1255), NamedValue("1260mV", 1260), NamedValue("1265mV", 1265), NamedValue("1270mV", 1270),
+            NamedValue("1275mV", 1275), NamedValue("1280mV", 1280), NamedValue("1285mV", 1285), NamedValue("1290mV", 1290), NamedValue("1295mV", 1295),
+            NamedValue("1300mV", 1300), NamedValue("1305mV", 1305), NamedValue("1310mV", 1310), NamedValue("1315mV", 1315), NamedValue("1320mV", 1320),
+            NamedValue("1325mV", 1325), NamedValue("1330mV", 1330), NamedValue("1335mV", 1335), NamedValue("1340mV", 1340), NamedValue("1345mV", 1345),
+            NamedValue("1350mV", 1350), NamedValue("1355mV", 1355), NamedValue("1360mV", 1360), NamedValue("1365mV", 1365), NamedValue("1370mV", 1370),
+            NamedValue("1375mV", 1375), NamedValue("1380mV", 1380), NamedValue("1385mV", 1385), NamedValue("1390mV", 1390), NamedValue("1395mV", 1395),
+            NamedValue("1400mV", 1400), NamedValue("1405mV", 1405), NamedValue("1410mV", 1410), NamedValue("1415mV", 1415), NamedValue("1420mV", 1420),
+            NamedValue("1425mV", 1425), NamedValue("1430mV", 1430), NamedValue("1435mV", 1435), NamedValue("1440mV", 1440), NamedValue("1445mV", 1445),
+            NamedValue("1450mV", 1450), NamedValue("1455mV", 1455), NamedValue("1460mV", 1460), NamedValue("1465mV", 1465), NamedValue("1470mV", 1470),
+            NamedValue("1475mV", 1475), NamedValue("1480mV", 1480), NamedValue("1485mV", 1485), NamedValue("1490mV", 1490), NamedValue("1495mV", 1495),
+            NamedValue("1500mV", 1500), NamedValue("1505mV", 1505), NamedValue("1510mV", 1510), NamedValue("1515mV", 1515), NamedValue("1520mV", 1520),
+            NamedValue("1525mV", 1525),
         };
 
         std::vector<NamedValue> mGpuVolts_noAuto = {
@@ -2729,8 +2782,30 @@ class GpuCustomTableSubmenuGui : public MiscGui {
             NamedValue("875mV", 875),     NamedValue("880mV", 880), NamedValue("885mV", 885), NamedValue("890mV", 890), NamedValue("895mV", 895),
             NamedValue("900mV", 900),     NamedValue("905mV", 905), NamedValue("910mV", 910), NamedValue("915mV", 915), NamedValue("920mV", 920),
             NamedValue("925mV", 925),     NamedValue("930mV", 930), NamedValue("935mV", 935), NamedValue("940mV", 940), NamedValue("945mV", 945),
-            NamedValue("950mV", 950),     NamedValue("955mV", 955), NamedValue("960mV", 960), NamedValue("965mV", 965), NamedValue("970mV", 970),
-            NamedValue("975mV", 975),     NamedValue("980mV", 980), NamedValue("985mV", 985), NamedValue("990mV", 990), NamedValue("995mV", 995),
+            NamedValue("950mV", 950),     NamedValue("955mV", 955), NamedValue("960mV", 960),
+            NamedValue("965mV", 965), NamedValue("970mV", 970), NamedValue("975mV", 975), NamedValue("980mV", 980), NamedValue("985mV", 985),
+            NamedValue("990mV", 990), NamedValue("995mV", 995), NamedValue("1000mV", 1000), NamedValue("1005mV", 1005), NamedValue("1010mV", 1010),
+            NamedValue("1015mV", 1015), NamedValue("1020mV", 1020), NamedValue("1025mV", 1025), NamedValue("1030mV", 1030), NamedValue("1035mV", 1035),
+            NamedValue("1040mV", 1040), NamedValue("1045mV", 1045), NamedValue("1050mV", 1050), NamedValue("1055mV", 1055), NamedValue("1060mV", 1060),
+            NamedValue("1065mV", 1065), NamedValue("1070mV", 1070), NamedValue("1075mV", 1075), NamedValue("1080mV", 1080), NamedValue("1085mV", 1085),
+            NamedValue("1090mV", 1090), NamedValue("1095mV", 1095), NamedValue("1100mV", 1100), NamedValue("1105mV", 1105), NamedValue("1110mV", 1110),
+            NamedValue("1115mV", 1115), NamedValue("1120mV", 1120), NamedValue("1125mV", 1125), NamedValue("1130mV", 1130), NamedValue("1135mV", 1135),
+            NamedValue("1140mV", 1140), NamedValue("1145mV", 1145), NamedValue("1150mV", 1150), NamedValue("1155mV", 1155), NamedValue("1160mV", 1160),
+            NamedValue("1165mV", 1165), NamedValue("1170mV", 1170), NamedValue("1175mV", 1175), NamedValue("1180mV", 1180), NamedValue("1185mV", 1185),
+            NamedValue("1190mV", 1190), NamedValue("1195mV", 1195), NamedValue("1200mV", 1200), NamedValue("1205mV", 1205), NamedValue("1210mV", 1210),
+            NamedValue("1215mV", 1215), NamedValue("1220mV", 1220), NamedValue("1225mV", 1225), NamedValue("1230mV", 1230), NamedValue("1235mV", 1235),
+            NamedValue("1240mV", 1240), NamedValue("1245mV", 1245), NamedValue("1250mV", 1250), NamedValue("1255mV", 1255), NamedValue("1260mV", 1260),
+            NamedValue("1265mV", 1265), NamedValue("1270mV", 1270), NamedValue("1275mV", 1275), NamedValue("1280mV", 1280), NamedValue("1285mV", 1285),
+            NamedValue("1290mV", 1290), NamedValue("1295mV", 1295), NamedValue("1300mV", 1300), NamedValue("1305mV", 1305), NamedValue("1310mV", 1310),
+            NamedValue("1315mV", 1315), NamedValue("1320mV", 1320), NamedValue("1325mV", 1325), NamedValue("1330mV", 1330), NamedValue("1335mV", 1335),
+            NamedValue("1340mV", 1340), NamedValue("1345mV", 1345), NamedValue("1350mV", 1350), NamedValue("1355mV", 1355), NamedValue("1360mV", 1360),
+            NamedValue("1365mV", 1365), NamedValue("1370mV", 1370), NamedValue("1375mV", 1375), NamedValue("1380mV", 1380), NamedValue("1385mV", 1385),
+            NamedValue("1390mV", 1390), NamedValue("1395mV", 1395), NamedValue("1400mV", 1400), NamedValue("1405mV", 1405), NamedValue("1410mV", 1410),
+            NamedValue("1415mV", 1415), NamedValue("1420mV", 1420), NamedValue("1425mV", 1425), NamedValue("1430mV", 1430), NamedValue("1435mV", 1435),
+            NamedValue("1440mV", 1440), NamedValue("1445mV", 1445), NamedValue("1450mV", 1450), NamedValue("1455mV", 1455), NamedValue("1460mV", 1460),
+            NamedValue("1465mV", 1465), NamedValue("1470mV", 1470), NamedValue("1475mV", 1475), NamedValue("1480mV", 1480), NamedValue("1485mV", 1485),
+            NamedValue("1490mV", 1490), NamedValue("1495mV", 1495), NamedValue("1500mV", 1500), NamedValue("1505mV", 1505), NamedValue("1510mV", 1510),
+            NamedValue("1515mV", 1515), NamedValue("1520mV", 1520), NamedValue("1525mV", 1525),
         };
 
         std::vector<NamedValue> eGpuVolts_noAuto = {
@@ -2747,6 +2822,28 @@ class GpuCustomTableSubmenuGui : public MiscGui {
             NamedValue("945mV", 945),     NamedValue("950mV", 950), NamedValue("955mV", 955), NamedValue("960mV", 960), NamedValue("965mV", 965),
             NamedValue("970mV", 970),     NamedValue("975mV", 975), NamedValue("980mV", 980), NamedValue("985mV", 985), NamedValue("990mV", 990),
             NamedValue("995mV", 995),
+            NamedValue("1000mV", 1000), NamedValue("1005mV", 1005), NamedValue("1010mV", 1010), NamedValue("1015mV", 1015), NamedValue("1020mV", 1020),
+            NamedValue("1025mV", 1025), NamedValue("1030mV", 1030), NamedValue("1035mV", 1035), NamedValue("1040mV", 1040), NamedValue("1045mV", 1045),
+            NamedValue("1050mV", 1050), NamedValue("1055mV", 1055), NamedValue("1060mV", 1060), NamedValue("1065mV", 1065), NamedValue("1070mV", 1070),
+            NamedValue("1075mV", 1075), NamedValue("1080mV", 1080), NamedValue("1085mV", 1085), NamedValue("1090mV", 1090), NamedValue("1095mV", 1095),
+            NamedValue("1100mV", 1100), NamedValue("1105mV", 1105), NamedValue("1110mV", 1110), NamedValue("1115mV", 1115), NamedValue("1120mV", 1120),
+            NamedValue("1125mV", 1125), NamedValue("1130mV", 1130), NamedValue("1135mV", 1135), NamedValue("1140mV", 1140), NamedValue("1145mV", 1145),
+            NamedValue("1150mV", 1150), NamedValue("1155mV", 1155), NamedValue("1160mV", 1160), NamedValue("1165mV", 1165), NamedValue("1170mV", 1170),
+            NamedValue("1175mV", 1175), NamedValue("1180mV", 1180), NamedValue("1185mV", 1185), NamedValue("1190mV", 1190), NamedValue("1195mV", 1195),
+            NamedValue("1200mV", 1200), NamedValue("1205mV", 1205), NamedValue("1210mV", 1210), NamedValue("1215mV", 1215), NamedValue("1220mV", 1220),
+            NamedValue("1225mV", 1225), NamedValue("1230mV", 1230), NamedValue("1235mV", 1235), NamedValue("1240mV", 1240), NamedValue("1245mV", 1245),
+            NamedValue("1250mV", 1250), NamedValue("1255mV", 1255), NamedValue("1260mV", 1260), NamedValue("1265mV", 1265), NamedValue("1270mV", 1270),
+            NamedValue("1275mV", 1275), NamedValue("1280mV", 1280), NamedValue("1285mV", 1285), NamedValue("1290mV", 1290), NamedValue("1295mV", 1295),
+            NamedValue("1300mV", 1300), NamedValue("1305mV", 1305), NamedValue("1310mV", 1310), NamedValue("1315mV", 1315), NamedValue("1320mV", 1320),
+            NamedValue("1325mV", 1325), NamedValue("1330mV", 1330), NamedValue("1335mV", 1335), NamedValue("1340mV", 1340), NamedValue("1345mV", 1345),
+            NamedValue("1350mV", 1350), NamedValue("1355mV", 1355), NamedValue("1360mV", 1360), NamedValue("1365mV", 1365), NamedValue("1370mV", 1370),
+            NamedValue("1375mV", 1375), NamedValue("1380mV", 1380), NamedValue("1385mV", 1385), NamedValue("1390mV", 1390), NamedValue("1395mV", 1395),
+            NamedValue("1400mV", 1400), NamedValue("1405mV", 1405), NamedValue("1410mV", 1410), NamedValue("1415mV", 1415), NamedValue("1420mV", 1420),
+            NamedValue("1425mV", 1425), NamedValue("1430mV", 1430), NamedValue("1435mV", 1435), NamedValue("1440mV", 1440), NamedValue("1445mV", 1445),
+            NamedValue("1450mV", 1450), NamedValue("1455mV", 1455), NamedValue("1460mV", 1460), NamedValue("1465mV", 1465), NamedValue("1470mV", 1470),
+            NamedValue("1475mV", 1475), NamedValue("1480mV", 1480), NamedValue("1485mV", 1485), NamedValue("1490mV", 1490), NamedValue("1495mV", 1495),
+            NamedValue("1500mV", 1500), NamedValue("1505mV", 1505), NamedValue("1510mV", 1510), NamedValue("1515mV", 1515), NamedValue("1520mV", 1520),
+            NamedValue("1525mV", 1525),
         };
 
         if (IsMariko()) {
@@ -2814,6 +2911,16 @@ class GpuCustomTableSubmenuGui : public MiscGui {
                                             &MgpuVmaxThresholds, {}, mGpuVolts_noAuto, false, true);
                     addGpuFreqVoltageButton(KipConfigValue_g_volt_1574400, "1574.4MHz", 1'574'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                             &MgpuVmaxThresholds, {}, mGpuVolts_noAuto, false, true);
+                    addGpuFreqVoltageButton(KipConfigValue_g_volt_1612800, "1612.8MHz", 1'612'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                            &MgpuVmaxThresholds, {}, mGpuVolts_noAuto, false, true);
+                    addGpuFreqVoltageButton(KipConfigValue_g_volt_1651200, "1651.2MHz", 1'651'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                            &MgpuVmaxThresholds, {}, mGpuVolts_noAuto, false, true);
+                    addGpuFreqVoltageButton(KipConfigValue_g_volt_1689600, "1689.6MHz", 1'689'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                            &MgpuVmaxThresholds, {}, mGpuVolts_noAuto, false, true);
+                    addGpuFreqVoltageButton(KipConfigValue_g_volt_1728000, "1728.0MHz", 1'728'000'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                            &MgpuVmaxThresholds, {}, mGpuVolts_noAuto, false, true);
+                    addGpuFreqVoltageButton(KipConfigValue_g_volt_1766400, "1766.4MHz", 1'766'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                            &MgpuVmaxThresholds, {}, mGpuVolts_noAuto, false, true);
 
                 }
             }
@@ -2830,47 +2937,25 @@ class GpuCustomTableSubmenuGui : public MiscGui {
 
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_76800, "76.8MHz", 76'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_115200, "115.2MHz", 115'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_153600, "153.6MHz", 153'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_192000, "192.0MHz", 192'000'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_230400, "230.4MHz", 230'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_268800, "268.8MHz", 268'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_307200, "307.2MHz", 307'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_345600, "345.6MHz", 345'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_384000, "384.0MHz", 384'000'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_422400, "422.4MHz", 422'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_460800, "460.8MHz", 460'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_499200, "499.2MHz", 499'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_537600, "537.6MHz", 537'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_576000, "576.0MHz", 576'000'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_614400, "614.4MHz", 614'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_652800, "652.8MHz", 652'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_691200, "691.2MHz", 691'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_729600, "729.6MHz", 729'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_768000, "768.0MHz", 768'000'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_806400, "806.4MHz", 806'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_844800, "844.8MHz", 844'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
-                                    &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
-            addGpuFreqVoltageButton(KipConfigValue_g_volt_e_883200, "883.2MHz", 883'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
             addGpuFreqVoltageButton(KipConfigValue_g_volt_e_921600, "921.6MHz", 921'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                     &EgpuVmaxThresholds, {}, eGpuVolts, false, true);
@@ -2884,6 +2969,22 @@ class GpuCustomTableSubmenuGui : public MiscGui {
                 addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1036800, "1036.8MHz", 1'036'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                         &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
                 addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1075200, "1075.2MHz", 1'075'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1113600, "1113.6MHz", 1'113'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1152000, "1152.0MHz", 1'152'000'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1190400, "1190.4MHz", 1'190'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1228800, "1228.8MHz", 1'228'800'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1267200, "1267.2MHz", 1'267'200'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1305600, "1305.6MHz", 1'305'600'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1344000, "1344.0MHz", 1'344'000'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
+                                        &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
+                addGpuFreqVoltageButton(KipConfigValue_g_volt_e_1382400, "1382.4MHz", 1'382'400'000, ValueRange(0, 0, 0, "0", 1), "Voltage",
                                         &EgpuVmaxThresholds, {}, eGpuVolts_noAuto, false, true);
             }
         }

@@ -125,8 +125,8 @@ struct CustomizeTable {
 
     s32 commonGpuVoltOffset;
 
-    u32 eristaGpuVoltArray[27];
-    u32 marikoGpuVoltArray[25];
+    u32 eristaGpuVoltArray[24];
+    u32 marikoGpuVoltArray[30];
     s32 marikoSocVoltArray[28];
 
     u32 fineTune_t6_tRTW;

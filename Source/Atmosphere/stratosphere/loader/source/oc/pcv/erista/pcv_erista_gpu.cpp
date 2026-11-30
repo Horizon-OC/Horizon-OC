@@ -34,6 +34,8 @@ namespace ams::ldr::hoc::pcv::erista {
             PATCH_OFFSET(ptr, C.eristaGpuVmin);
         }
 
+        PATCH_OFFSET(ptr + 1, 1400);
+
         R_SUCCEED();
     }
 
@@ -49,6 +51,13 @@ namespace ams::ldr::hoc::pcv::erista {
             PATCH_OFFSET(ptr + 9,  C.eristaGpuVmin);
             PATCH_OFFSET(ptr + 12, C.eristaGpuVmin);
         }
+
+        PATCH_OFFSET(ptr -  2, 1400);
+        PATCH_OFFSET(ptr +  1, 1400);
+        PATCH_OFFSET(ptr +  4, 1400);
+        PATCH_OFFSET(ptr +  7, 1400);
+        PATCH_OFFSET(ptr + 10, 1400);
+        PATCH_OFFSET(ptr + 13, 1400);
 
         R_SUCCEED();
     }
@@ -108,16 +117,15 @@ namespace ams::ldr::hoc::pcv::erista {
     }
 
     // patch out 1305MHz limit on erista, don't use this!
-    // Result GpuFreqPllLimit(u32 *ptr) {
-    //     u32 prev_freq = *(ptr - 1);
+    Result GpuFreqPllLimit(u32 *ptr) {
+        u32 prev_freq = *(ptr - 1);
 
-    //     if (prev_freq != 128000 && prev_freq != 1300000 && prev_freq != 76800) {
-    //         R_THROW(ldr::ResultInvalidGpuPllEntry());
-    //     }
+        if (prev_freq != 128000 && prev_freq != 1300000 && prev_freq != 76800) {
+            R_THROW(ldr::ResultInvalidGpuPllEntry());
+        }
 
-    //     PATCH_OFFSET(ptr, 3600000);
+        PATCH_OFFSET(ptr, 3600000);
 
-    //     R_SUCCEED();
-    // }
-
+        R_SUCCEED();
+    }
 }

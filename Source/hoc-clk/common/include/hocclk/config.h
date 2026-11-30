@@ -177,34 +177,36 @@ typedef enum {
     KipConfigValue_g_volt_1497600,
     KipConfigValue_g_volt_1536000,
     KipConfigValue_g_volt_1574400,
+    KipConfigValue_g_volt_1612800,
+    KipConfigValue_g_volt_1651200,
+    KipConfigValue_g_volt_1689600,
+    KipConfigValue_g_volt_1728000,
+    KipConfigValue_g_volt_1766400,
 
     KipConfigValue_g_volt_e_76800,
-    KipConfigValue_g_volt_e_115200,
     KipConfigValue_g_volt_e_153600,
-    KipConfigValue_g_volt_e_192000,
     KipConfigValue_g_volt_e_230400,
-    KipConfigValue_g_volt_e_268800,
     KipConfigValue_g_volt_e_307200,
-    KipConfigValue_g_volt_e_345600,
     KipConfigValue_g_volt_e_384000,
-    KipConfigValue_g_volt_e_422400,
     KipConfigValue_g_volt_e_460800,
-    KipConfigValue_g_volt_e_499200,
     KipConfigValue_g_volt_e_537600,
-    KipConfigValue_g_volt_e_576000,
     KipConfigValue_g_volt_e_614400,
-    KipConfigValue_g_volt_e_652800,
     KipConfigValue_g_volt_e_691200,
-    KipConfigValue_g_volt_e_729600,
     KipConfigValue_g_volt_e_768000,
-    KipConfigValue_g_volt_e_806400,
     KipConfigValue_g_volt_e_844800,
-    KipConfigValue_g_volt_e_883200,
     KipConfigValue_g_volt_e_921600,
     KipConfigValue_g_volt_e_960000,
     KipConfigValue_g_volt_e_998400,
     KipConfigValue_g_volt_e_1036800,
     KipConfigValue_g_volt_e_1075200,
+    KipConfigValue_g_volt_e_1113600,
+    KipConfigValue_g_volt_e_1152000,
+    KipConfigValue_g_volt_e_1190400,
+    KipConfigValue_g_volt_e_1228800,
+    KipConfigValue_g_volt_e_1267200,
+    KipConfigValue_g_volt_e_1305600,
+    KipConfigValue_g_volt_e_1344000,
+    KipConfigValue_g_volt_e_1382400,
 
     KipConfigValue_g_soc_volt_1866000,
     KipConfigValue_g_soc_volt_2000000,
@@ -482,7 +484,7 @@ static inline const char* hocclkFormatConfigValue(HocClkConfigValue val, bool pr
         case KipConfigValue_commonGpuVoltOffset:
             return pretty ? "Common GPU Voltage Offset" : "common_gpu_volt_offset";
 
-        // Mariko GPU voltages (24)
+        // Mariko GPU voltages (30)
         case KipConfigValue_g_volt_76800: return pretty ? "Mariko GPU Volt 76 MHz" : "g_volt_76800";
         case KipConfigValue_g_volt_153600: return pretty ? "Mariko GPU Volt 153 MHz" : "g_volt_153600";
         case KipConfigValue_g_volt_230400: return pretty ? "Mariko GPU Volt 230 MHz" : "g_volt_230400";
@@ -508,35 +510,37 @@ static inline const char* hocclkFormatConfigValue(HocClkConfigValue val, bool pr
         case KipConfigValue_g_volt_1497600: return pretty ? "Mariko GPU Volt 1497 MHz" : "g_volt_1497600";
         case KipConfigValue_g_volt_1536000: return pretty ? "Mariko GPU Volt 1536 MHz" : "g_volt_1536000";
         case KipConfigValue_g_volt_1574400: return pretty ? "Mariko GPU Volt 1574 MHz" : "g_volt_1574400";
+        case KipConfigValue_g_volt_1612800: return pretty ? "Mariko GPU Volt 1612 MHz" : "g_volt_1612800";
+        case KipConfigValue_g_volt_1651200: return pretty ? "Mariko GPU Volt 1651 MHz" : "g_volt_1651200";
+        case KipConfigValue_g_volt_1689600: return pretty ? "Mariko GPU Volt 1689 MHz" : "g_volt_1689600";
+        case KipConfigValue_g_volt_1728000: return pretty ? "Mariko GPU Volt 1728 MHz" : "g_volt_1728000";
+        case KipConfigValue_g_volt_1766400: return pretty ? "Mariko GPU Volt 1766 MHz" : "g_volt_1766400";
 
-        // Erista GPU voltages (27)
+        // Erista GPU voltages (24)
         case KipConfigValue_g_volt_e_76800: return pretty ? "Erista GPU Volt 76 MHz" : "g_volt_e_76800";
-        case KipConfigValue_g_volt_e_115200: return pretty ? "Erista GPU Volt 115 MHz" : "g_volt_e_115200";
         case KipConfigValue_g_volt_e_153600: return pretty ? "Erista GPU Volt 153 MHz" : "g_volt_e_153600";
-        case KipConfigValue_g_volt_e_192000: return pretty ? "Erista GPU Volt 192 MHz" : "g_volt_e_192000";
         case KipConfigValue_g_volt_e_230400: return pretty ? "Erista GPU Volt 230 MHz" : "g_volt_e_230400";
-        case KipConfigValue_g_volt_e_268800: return pretty ? "Erista GPU Volt 268 MHz" : "g_volt_e_268800";
         case KipConfigValue_g_volt_e_307200: return pretty ? "Erista GPU Volt 307 MHz" : "g_volt_e_307200";
-        case KipConfigValue_g_volt_e_345600: return pretty ? "Erista GPU Volt 345 MHz" : "g_volt_e_345600";
         case KipConfigValue_g_volt_e_384000: return pretty ? "Erista GPU Volt 384 MHz" : "g_volt_e_384000";
-        case KipConfigValue_g_volt_e_422400: return pretty ? "Erista GPU Volt 422 MHz" : "g_volt_e_422400";
         case KipConfigValue_g_volt_e_460800: return pretty ? "Erista GPU Volt 460 MHz" : "g_volt_e_460800";
-        case KipConfigValue_g_volt_e_499200: return pretty ? "Erista GPU Volt 499 MHz" : "g_volt_e_499200";
         case KipConfigValue_g_volt_e_537600: return pretty ? "Erista GPU Volt 537 MHz" : "g_volt_e_537600";
-        case KipConfigValue_g_volt_e_576000: return pretty ? "Erista GPU Volt 576 MHz" : "g_volt_e_576000";
         case KipConfigValue_g_volt_e_614400: return pretty ? "Erista GPU Volt 614 MHz" : "g_volt_e_614400";
-        case KipConfigValue_g_volt_e_652800: return pretty ? "Erista GPU Volt 652 MHz" : "g_volt_e_652800";
         case KipConfigValue_g_volt_e_691200: return pretty ? "Erista GPU Volt 691 MHz" : "g_volt_e_691200";
-        case KipConfigValue_g_volt_e_729600: return pretty ? "Erista GPU Volt 729 MHz" : "g_volt_e_729600";
         case KipConfigValue_g_volt_e_768000: return pretty ? "Erista GPU Volt 768 MHz" : "g_volt_e_768000";
-        case KipConfigValue_g_volt_e_806400: return pretty ? "Erista GPU Volt 806 MHz" : "g_volt_e_806400";
         case KipConfigValue_g_volt_e_844800: return pretty ? "Erista GPU Volt 844 MHz" : "g_volt_e_844800";
-        case KipConfigValue_g_volt_e_883200: return pretty ? "Erista GPU Volt 883 MHz" : "g_volt_e_883200";
         case KipConfigValue_g_volt_e_921600: return pretty ? "Erista GPU Volt 921 MHz" : "g_volt_e_921600";
         case KipConfigValue_g_volt_e_960000: return pretty ? "Erista GPU Volt 960 MHz" : "g_volt_e_960000";
         case KipConfigValue_g_volt_e_998400: return pretty ? "Erista GPU Volt 998 MHz" : "g_volt_e_998400";
         case KipConfigValue_g_volt_e_1036800: return pretty ? "Erista GPU Volt 1036 MHz" : "g_volt_e_1036800";
         case KipConfigValue_g_volt_e_1075200: return pretty ? "Erista GPU Volt 1075 MHz" : "g_volt_e_1075200";
+        case KipConfigValue_g_volt_e_1113600: return pretty ? "Erista GPU Volt 1113 MHz" : "g_volt_e_1113600";
+        case KipConfigValue_g_volt_e_1152000: return pretty ? "Erista GPU Volt 1152 MHz" : "g_volt_e_1152000";
+        case KipConfigValue_g_volt_e_1190400: return pretty ? "Erista GPU Volt 1190 MHz" : "g_volt_e_1190400";
+        case KipConfigValue_g_volt_e_1228800: return pretty ? "Erista GPU Volt 1228 MHz" : "g_volt_e_1228800";
+        case KipConfigValue_g_volt_e_1267200: return pretty ? "Erista GPU Volt 1267 MHz" : "g_volt_e_1267200";
+        case KipConfigValue_g_volt_e_1305600: return pretty ? "Erista GPU Volt 1305 MHz" : "g_volt_e_1305600";
+        case KipConfigValue_g_volt_e_1344000: return pretty ? "Erista GPU Volt 1344 MHz" : "g_volt_e_1344000";
+        case KipConfigValue_g_volt_e_1382400: return pretty ? "Erista GPU Volt 1382 MHz" : "g_volt_e_1382400";
         case KipConfigValue_t6_tRTW_fine_tune: return pretty ? "t6 - tRTW Fine Tune" : "t6_tRTW_fine_tune";
         case KipConfigValue_t7_tWTR_fine_tune: return pretty ? "t7 - tWTR Fine Tune" : "t7_tWTR_fine_tune";
         case KipConfigValue_PcvDebugVerbosity: return pretty ? "Pcv Debug Verbosity" : "debug_verbosity";
@@ -751,33 +755,35 @@ static inline uint64_t hocclkValidConfigValue(HocClkConfigValue val, uint64_t in
         case KipConfigValue_g_volt_1497600:
         case KipConfigValue_g_volt_1536000:
         case KipConfigValue_g_volt_1574400:
+        case KipConfigValue_g_volt_1612800:
+        case KipConfigValue_g_volt_1651200:
+        case KipConfigValue_g_volt_1689600:
+        case KipConfigValue_g_volt_1728000:
+        case KipConfigValue_g_volt_1766400:
         case KipConfigValue_g_volt_e_76800:
-        case KipConfigValue_g_volt_e_115200:
         case KipConfigValue_g_volt_e_153600:
-        case KipConfigValue_g_volt_e_192000:
         case KipConfigValue_g_volt_e_230400:
-        case KipConfigValue_g_volt_e_268800:
         case KipConfigValue_g_volt_e_307200:
-        case KipConfigValue_g_volt_e_345600:
         case KipConfigValue_g_volt_e_384000:
-        case KipConfigValue_g_volt_e_422400:
         case KipConfigValue_g_volt_e_460800:
-        case KipConfigValue_g_volt_e_499200:
         case KipConfigValue_g_volt_e_537600:
-        case KipConfigValue_g_volt_e_576000:
         case KipConfigValue_g_volt_e_614400:
-        case KipConfigValue_g_volt_e_652800:
         case KipConfigValue_g_volt_e_691200:
-        case KipConfigValue_g_volt_e_729600:
         case KipConfigValue_g_volt_e_768000:
-        case KipConfigValue_g_volt_e_806400:
         case KipConfigValue_g_volt_e_844800:
-        case KipConfigValue_g_volt_e_883200:
         case KipConfigValue_g_volt_e_921600:
         case KipConfigValue_g_volt_e_960000:
         case KipConfigValue_g_volt_e_998400:
         case KipConfigValue_g_volt_e_1036800:
         case KipConfigValue_g_volt_e_1075200:
+        case KipConfigValue_g_volt_e_1113600:
+        case KipConfigValue_g_volt_e_1152000:
+        case KipConfigValue_g_volt_e_1190400:
+        case KipConfigValue_g_volt_e_1228800:
+        case KipConfigValue_g_volt_e_1267200:
+        case KipConfigValue_g_volt_e_1305600:
+        case KipConfigValue_g_volt_e_1344000:
+        case KipConfigValue_g_volt_e_1382400:
         case KipConfigValue_g_soc_volt_1866000:
         case KipConfigValue_g_soc_volt_2000000:
         case KipConfigValue_g_soc_volt_2133000:

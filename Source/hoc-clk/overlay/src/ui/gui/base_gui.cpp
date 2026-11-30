@@ -133,9 +133,9 @@ void BaseGui::preDraw(tsl::gfx::Renderer *renderer) {
 
     drawDynamicUltraText(renderer, LOGO_TEXT_X, TEXT_Y, LOGO_LABEL_FONT_SIZE, STATIC_TEAL, false);
     #ifdef OVERLAY_DEBUG
-    static const std::string versionStr = "Version " + getVersionString() + "  \"Athena (debug)\"";
+    static const std::string versionStr = "Version " + getVersionString() + "  \"CatTest (debug)\"";
     #else
-    static const std::string versionStr = "Version " + getVersionString() + "  \"Athena\"";
+    static const std::string versionStr = "Version " + getVersionString() + "  \"CatTest\"";
     #endif
     static constexpr tsl::Color versionColor(9, 9, 9, 15);
     static constexpr s32 vx = LOGO_TEXT_X + 15;
