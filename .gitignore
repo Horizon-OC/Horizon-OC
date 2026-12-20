@@ -13,3 +13,8 @@ Status-Monitor-Overlay.ovl*
 # personal notes
 notes.md
 dev/
+
+.clangd
+compile_commands.json
+dist.zip
+dist_ext.zip
