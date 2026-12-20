@@ -85,10 +85,6 @@
     "Max Handheld Display": "Max Handheld-Display",
     "Max Handheld Display Hz": "Max. Handheld-Hz",
     "Display Clock": "Uhr anzeigen",
-    " Adjust the display voltage": "Display-Spannung anpassen",
-    "with caution to avoid damage": "mit Vorsicht, um Schäden zu vermeiden",
-    "to your display panel! ": "am Display-Panel!",
-    "Display Voltage": "Display-Spannung",
 
     "Thermal Throttle Limit": "Thermische Drosselgrenze",
     "Official Rating": "Offizielle Bewertung",
@@ -171,7 +167,6 @@
 
     "Voltages": "Spannungen",
     "RAM Voltage:": "RAM-Spannung:",
-    "Display Voltage:": "Display-Spannung:",
     "Temperatures": "Temperaturen",
     "PLLX Temp:": "PLLX Temp:",
     "AOTAG Temp:": "AOTAG Temp:",

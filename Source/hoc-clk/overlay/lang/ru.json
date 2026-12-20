@@ -98,10 +98,6 @@
     "Max Handheld Display": "Макс. в портативе",
     "Max Handheld Display Hz": "Макс. в портативе",
     "Display Clock": "Частота экрана",
-    " Adjust the display voltage": " Настраивайте вольтаж экрана",
-    "with caution to avoid damage": "с осторожностью во избежание",
-    "to your display panel! ": "повреждений экрана!",
-    "Display Voltage": "Вольтаж экрана",
 
     
     "Uncapped Clocks": "Максимальные частоты",
@@ -201,7 +197,6 @@
 
     "Voltages": "Вольтажи",
     "RAM Voltage:": "Вольтаж RAM:",
-    "Display Voltage:": "Вольтаж дисплея:",
     "Temperatures": "Температуры",
     "PLLX Temp:": "PLLX Темп.:",
     "AOTAG Temp:": "AOTAG Темп.:",

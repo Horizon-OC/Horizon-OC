@@ -85,10 +85,6 @@
     "Max Handheld Display": "最大ハンドヘルドディスプレイ",
     "Max Handheld Display Hz": "最大ハンドヘルドHz",
     "Display Clock": "時計の表示",
-    " Adjust the display voltage": "ディスプレイ電圧を調整",
-    "with caution to avoid damage": "損傷を避けるため注意して",
-    "to your display panel! ": "ディスプレイパネルに！",
-    "Display Voltage": "ディスプレイ電圧",
 
     "Thermal Throttle Limit": "サーマルスロットル制限",
     "Official Rating": "公式評価",
@@ -171,7 +167,6 @@
 
     "Voltages": "電圧",
     "RAM Voltage:": "RAM電圧:",
-    "Display Voltage:": "ディスプレイ電圧:",
     "Temperatures": "温度",
     "PLLX Temp:": "PLLX 温度:",
     "AOTAG Temp:": "AOTAG 温度:",

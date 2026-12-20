@@ -93,10 +93,6 @@
     "Max Handheld Display": "掌機最大更新率",
     "Max Handheld Display Hz": "掌機最大更新率",
     "Display Clock": "螢幕更新率",
-    " Adjust the display voltage": "請謹慎調整顯示電壓",
-    "with caution to avoid damage": "請謹慎以避免損壞",
-    "to your display panel! ": "螢幕面板！",
-    "Display Voltage": "螢幕電壓",
 
     "Uncapped Clocks": "解鎖頻率",
     "Thermal Throttle": "過熱保護",
@@ -128,14 +124,14 @@
     "Read Latency": "讀取延遲",
     "Write Latency": "寫入延遲",
 	"Latency Graph": "延遲可視化圖",
-	"Latency Max": "延遲最高頻率"
+	"Latency Max": "延遲最高頻率",
 	"1333 Latency Max": "1333延遲最高頻率",
 	"1600 Latency Max": "1600延遲最高頻率",
 	"1866 Latency Max": "1866延遲最高頻率",
 	"2133 Latency Max": "2133延遲最高頻率",
 	"Read": "讀取",
 	"Write": "寫入",
-	"Same": "相同"
+	"Same": "相同",
     "High speedo needed!": "需要高體質！",
     "3333MHz (Needs extreme Speedo/PLL)": "3333MHz (需要極高體質)",
     "3366MHz (Needs extreme Speedo/PLL)": "3366MHz (需要極高體質)",
@@ -195,7 +191,6 @@
 
     "Voltages": "電壓",
     "RAM Voltage:": "記憶體電壓:",
-    "Display Voltage:": "螢幕電壓:",
     "Temperatures": "溫度",
     "PLLX Temp:": "PLLX溫度:",
     "AOTAG Temp:": "AOTAG溫度:",
@@ -241,7 +236,7 @@
     "Now": "目前",
     "Avg": "平均",
 	"OLED": "螢幕",
-	"LCD": "螢幕"
+	"LCD": "螢幕",
 	
 	"Releases": "發行版本",
 	"Horizon OC + Extensions": "Horizon OC+附加包",

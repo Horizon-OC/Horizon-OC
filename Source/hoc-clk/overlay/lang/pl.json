@@ -85,10 +85,6 @@
     "Max Handheld Display": "Maksymalny wyświetlacz ręczny",
     "Max Handheld Display Hz": "Maks. Hz w trybie przenośnym",
     "Display Clock": "Wyświetl zegar",
-    " Adjust the display voltage": "Dostosuj napięcie wyświetlacza",
-    "with caution to avoid damage": "ostrożnie, aby uniknąć uszkodzeń",
-    "to your display panel! ": "panelu wyświetlacza!",
-    "Display Voltage": "Napięcie wyświetlacza",
 
     "Thermal Throttle Limit": "Limit przepustnicy termicznej",
     "Official Rating": "Oficjalna ocena",
@@ -171,7 +167,6 @@
 
     "Voltages": "Napięcia",
     "RAM Voltage:": "Napięcie RAM:",
-    "Display Voltage:": "Napięcie wyświetlacza:",
     "Temperatures": "Temperatury",
     "PLLX Temp:": "PLLX Temp:",
     "AOTAG Temp:": "AOTAG Temp:",

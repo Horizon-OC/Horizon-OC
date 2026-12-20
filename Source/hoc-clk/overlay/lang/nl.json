@@ -85,10 +85,6 @@
     "Max Handheld Display": "Maximaal handheld-display",
     "Max Handheld Display Hz": "Max handheld Hz",
     "Display Clock": "Klok weergeven",
-    " Adjust the display voltage": "Pas de displayspanning aan",
-    "with caution to avoid damage": "met voorzichtigheid om schade te vermijden",
-    "to your display panel! ": "van uw beeldschermpaneel!",
-    "Display Voltage": "Displayspanning",
 
     "Thermal Throttle Limit": "Thermische gaslimiet",
     "Official Rating": "Officiële beoordeling",
@@ -171,7 +167,6 @@
 
     "Voltages": "Spanningen",
     "RAM Voltage:": "RAM-spanning:",
-    "Display Voltage:": "Displayspanning:",
     "Temperatures": "Temperaturen",
     "PLLX Temp:": "PLLX Temp:",
     "AOTAG Temp:": "AOTAG Temp:",

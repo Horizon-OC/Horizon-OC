@@ -85,10 +85,6 @@
     "Max Handheld Display": "Максимальний портативний дисплей",
     "Max Handheld Display Hz": "Макс. Гц в портативному режимі",
     "Display Clock": "Відображення годинника",
-    " Adjust the display voltage": "Налаштуйте напругу дисплея",
-    "with caution to avoid damage": "обережно, щоб уникнути пошкоджень",
-    "to your display panel! ": "до панелі дисплея!",
-    "Display Voltage": "Напруга дисплея",
 
     "Thermal Throttle Limit": "Термічний дросельний ліміт",
     "Official Rating": "Офіційний рейтинг",
@@ -171,7 +167,6 @@
 
     "Voltages": "Напруги",
     "RAM Voltage:": "Напруга RAM:",
-    "Display Voltage:": "Напруга дисплея:",
     "Temperatures": "Температури",
     "PLLX Temp:": "PLLX Темп.:",
     "AOTAG Temp:": "AOTAG Темп.:",

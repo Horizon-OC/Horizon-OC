@@ -85,10 +85,6 @@
     "Max Handheld Display": "Frecuencia máxima de pantalla en portátil",
     "Max Handheld Display Hz": "Hz máximo en modo portátil",
     "Display Clock": "Frecuencia de pantalla",
-    " Adjust the display voltage": "Ajusta el voltaje de pantalla",
-    "with caution to avoid damage": "con cuidado para evitar daños",
-    "to your display panel! ": "al panel de pantalla.",
-    "Display Voltage": "Voltaje de pantalla",
 
     "Thermal Throttle Limit": "Límite de thermal throttling",
     "Official Rating": "Valor oficial",
@@ -171,7 +167,6 @@
 
     "Voltages": "Voltajes",
     "RAM Voltage:": "Voltaje RAM:",
-    "Display Voltage:": "Voltaje de pantalla:",
     "Temperatures": "Temperaturas",
     "PLLX Temp:": "PLLX Temp:",
     "AOTAG Temp:": "AOTAG Temp:",

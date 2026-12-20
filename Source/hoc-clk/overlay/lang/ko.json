@@ -85,10 +85,6 @@
     "Max Handheld Display": "최대 휴대용 디스플레이",
     "Max Handheld Display Hz": "최대 휴대용 Hz",
     "Display Clock": "디스플레이 클럭",
-    " Adjust the display voltage": "디스플레이 전압 조정",
-    "with caution to avoid damage": "손상을 피하기 위해 주의하여",
-    "to your display panel! ": "디스플레이 패널에!",
-    "Display Voltage": "디스플레이 전압",
 
     "Thermal Throttle Limit": "열 스로틀 한계",
     "Official Rating": "공식 등급",
@@ -171,7 +167,6 @@
 
     "Voltages": "전압",
     "RAM Voltage:": "RAM 전압:",
-    "Display Voltage:": "디스플레이 전압:",
     "Temperatures": "온도",
     "PLLX Temp:": "PLLX 온도:",
     "AOTAG Temp:": "AOTAG 온도:",

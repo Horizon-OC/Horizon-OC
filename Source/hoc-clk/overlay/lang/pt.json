@@ -81,10 +81,6 @@
     "Max Handheld Display": "Max. do display em modo portátil ",
     "Max Handheld Display Hz": "Taxa de atualização max. no modo portáril",
     "Display Clock": "Clock do display",
-    " Adjust the display voltage": " Ajuste a tensão do display",
-    "with caution to avoid damage": "com cuidado para evitar danos",
-    "to your display panel! ": "permanentes!",
-    "Display Voltage": "Tensão do display",
 
     "Thermal Throttle Limit": "Limite térmico",
     "Power": "Potência",
@@ -150,7 +146,6 @@
 
     "Voltages": "Tensões",
     "RAM Voltage:": "Tensão de RAM",
-    "Display Voltage:": "Tensão de display",
     "Temperatures": "Temperaturas",
     "PLLX Temp:": "Temp PLLX",
     "AOTAG Temp:": "Temp AOTAG",
@@ -181,7 +176,7 @@
     "Display": "Display",
 
     "hoc-clk is not running.\\n\\n": "hoc-clk não está funcionando.\\n\\n",
-    "Please make sure it is correctly\\n\\n": "	Verifique se tudo está corretamente\\n\\n",
+    "Please make sure it is correctly\\n\\n": "Verifique se tudo está corretamente\\n\\n",
     "installed and enabled.": "instalado e habilitado.",
     "Could not connect to hoc-clk.\\n\\n": "Não foi possível conectar com hoc-clk.\\n\\n",
     "Overlay not compatible with\\n\\n": "Versão do overlay não é compatível com\\n\\n",
