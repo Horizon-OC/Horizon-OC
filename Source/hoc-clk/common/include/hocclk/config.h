@@ -69,7 +69,6 @@ typedef enum {
     HocClkConfigValue_GovernorPollRateMs,
     HocClkConfigValue_GovernorDownHoldTicks,
     HocClkConfigValue_GovernorStepUtil,
-    HocClkConfigValue_DisplayVoltage,
 
     HocClkConfigValue_MemoryFrequencyMeasurementMode,
     HocClkConfigValue_RamDisplayUnit,
@@ -326,9 +325,6 @@ static inline const char* hocclkFormatConfigValue(HocClkConfigValue val, bool pr
             return pretty ? "Governor Down Hold" : "gov_down_hold_ticks";
         case HocClkConfigValue_GovernorStepUtil:
             return pretty ? "Governor Step Divisor" : "gov_step_util";
-
-        case HocClkConfigValue_DisplayVoltage:
-            return pretty ? "Display Voltage" : "display_voltage";
 
         case HocClkConfigValue_MemoryFrequencyMeasurementMode:
             return pretty ? "RAM Frequency Measurement Mode" : "mem_freq_measurement_mode";
@@ -633,8 +629,6 @@ static inline uint64_t hocclkDefaultConfigValue(HocClkConfigValue val)
             return 900ULL; // max freq at 90% load
         case HocClkConfigValue_MaxDisplayClockH:
             return 60ULL;
-        case HocClkConfigValue_DisplayVoltage:
-            return 1200ULL; // Auto
         case HocClkConfigValue_AulaDisplayColorPreset:
             return AulaDisplayColorMode_DoNotOverride;
         default:
@@ -836,9 +830,6 @@ static inline uint64_t hocclkValidConfigValue(HocClkConfigValue val, uint64_t in
 
         case HocClkConfigValue_InputCurrentLimit:
             return ((input >= 100) && (input <= 3000)) || !input;
-
-        case HocClkConfigValue_DisplayVoltage:
-            return ((input >= 800) && (input <= 1325));
 
         default:
             return true;

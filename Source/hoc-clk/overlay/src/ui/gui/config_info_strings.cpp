@@ -142,13 +142,6 @@ std::vector<std::string> ConfigInfoStrings(HocClkConfigValue val, bool isMariko,
                 "Default: 60 Hz"
             };
 
-        case HocClkConfigValue_DisplayVoltage:
-            return {
-                "The voltage supplied to the display panel (in mV).",
-                "Warning: Changing this value may cause instability.",
-                "Default: 1200mV"
-            };
-
         case HocClkConfigValue_UncappedClocks:
             if(isMariko) {
                 return {

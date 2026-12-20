@@ -16,19 +16,24 @@
  */
 
 #pragma once
+#include <switch.h>
 
-#include <switch.h>  // for Service, Result, hosversionBefore(), smGetService(), serviceClose(), etc.
-
-#include "rgltr.h"  // for RgltrSession, PowerDomainId, etc.
+#include "pcv_types.h"
 
 
-extern Service g_rgltrSrv;
+typedef struct {
+    Service s;
+} RgltrSession;
 
 Result rgltrInitialize(void);
+
 void rgltrExit(void);
 
+Service *rgltrGetServiceSession(void);
+
 Result rgltrOpenSession(RgltrSession *session_out, PowerDomainId module_id);
-
-Result rgltrGetVoltage(RgltrSession *session, u32 *out_volt);
-
 void rgltrCloseSession(RgltrSession *session);
+Result rgltrGetVoltage(RgltrSession *session, u32 *out_volt);
+Result rgltrGetPowerModuleNumLimit(u32 *out);
+Result rgltrGetVoltageEnabled(RgltrSession *session, u32 *out);
+Result rgltrCancelVoltageRequest(RgltrSession *session);

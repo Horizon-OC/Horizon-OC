@@ -25,12 +25,14 @@
 #include <switch.h>
 
 #include "../file/file_utils.hpp"
-#include "../hos/rgltr.h"
+#include "../hos/rgltr_services.h"
 #include "../i2c/i2cDrv.h"
 #include "board.hpp"
 #include "board_freq.hpp"
 #include "board_volt.hpp"
 #include "../file/config.hpp"
+#include "pcv_types.h"
+#include "switch/result.h"
 
 namespace board {
 
@@ -191,57 +193,67 @@ namespace board {
         PcvPowerDomainId_Max77812_Dram = 0x3A000005, // vddq
     } PowerDomainId;
     */
-    /*
-     Note: I think Nintendo's I2C driver (or my driver, but it looks correct to me)
-    */
-    u32 GetVoltage(HocClkVoltage voltage) {
-        u32 out = 0;
-        BatteryChargeInfo info;
-        RgltrSession s;
-        switch (voltage) {
-            case HocClkVoltage_SOC:
-                out = I2c_BuckConverter_GetUvOut(&I2c_SOC);
-                break;
-            case HocClkVoltage_EMCVDD2:
-                out = I2c_BuckConverter_GetUvOut(&I2c_VDD2);
-                break;
-            case HocClkVoltage_CPU:
-                if (GetSocType() == HocClkSocType_Mariko) {
-                    out = I2c_BuckConverter_GetUvOut(&I2c_Mariko_CPU);
-                } else {
-                    rgltrOpenSession(&s, PcvPowerDomainId_Max77621_Cpu);
-                    rgltrGetVoltage(&s, &out);
-                    rgltrCloseSession(&s);
-                }
-                break;
-            case HocClkVoltage_GPU:
-                if (GetSocType() == HocClkSocType_Mariko) {
-                    out = I2c_BuckConverter_GetUvOut(&I2c_Mariko_GPU);
-                } else {
-                    rgltrOpenSession(&s, PcvPowerDomainId_Max77621_Gpu);
-                    rgltrGetVoltage(&s, &out);
-                    rgltrCloseSession(&s);
-                }
-                break;
-            case HocClkVoltage_EMCVDDQ:
-                if (GetSocType() == HocClkSocType_Mariko) {
-                    out = I2c_BuckConverter_GetUvOut(&I2c_Mariko_DRAM_VDDQ);
-                } else {
-                    out = I2c_BuckConverter_GetUvOut(&I2c_VDD2);
-                }
-                break;
-            case HocClkVoltage_Display:
-                out = I2c_BuckConverter_GetUvOut(&I2c_Display);
-                break;
-            case HocClkVoltage_Battery:
-                batteryInfoGetChargeInfo(&info);
-                out = info.VoltageAvg;
-                break;
-            default:
-                ASSERT_ENUM_VALID(HocClkVoltage, voltage);
+
+    namespace {
+
+        u32 GetRegulatorVoltage(const PowerDomainId power_domain) {
+            RgltrSession session = {};
+
+            SCOPE_EXIT { rgltrCloseSession(std::addressof(session)); };
+
+            if R_FAILED(rgltrOpenSession(std::addressof(session), power_domain)) {
+                return 0;
+            }
+
+            u32 out_volt;
+            if (R_FAILED(rgltrGetVoltage(std::addressof(session), std::addressof(out_volt)))) {
+                return 0;
+            }
+
+            return out_volt;
         }
 
-        return out > 0 ? out : 0;
+    }
+
+    u32 GetVoltage(HocClkVoltage voltage) {
+        switch (voltage) {
+            case HocClkVoltage_SOC: {
+                return GetRegulatorVoltage(PcvPowerDomainId_Max77620_Sd0);
+            }
+            case HocClkVoltage_EMCVDD2: {
+                return GetRegulatorVoltage(PcvPowerDomainId_Max77620_Sd1);
+            }
+            case HocClkVoltage_CPU: {
+                if (GetSocType() == HocClkSocType_Mariko) {
+                    return GetRegulatorVoltage(PcvPowerDomainId_Max77812_Cpu);
+                } else {
+                    return GetRegulatorVoltage(PcvPowerDomainId_Max77621_Cpu);
+                }
+            }
+            case HocClkVoltage_GPU: {
+                if (GetSocType() == HocClkSocType_Mariko) {
+                    return GetRegulatorVoltage(PcvPowerDomainId_Max77812_Gpu);
+                } else {
+                    return GetRegulatorVoltage(PcvPowerDomainId_Max77621_Gpu);
+                }
+            }
+            case HocClkVoltage_EMCVDDQ: {
+                if (GetSocType() == HocClkSocType_Mariko) {
+                    return GetRegulatorVoltage(PcvPowerDomainId_Max77812_Dram);
+                } else {
+                    return GetRegulatorVoltage(PcvPowerDomainId_Max77620_Sd1);
+                }
+            }
+            case HocClkVoltage_Battery: {
+                BatteryChargeInfo info;
+                batteryInfoGetChargeInfo(&info);
+                return info.VoltageAvg;
+            }
+            default: {
+                ASSERT_ENUM_VALID(HocClkVoltage, voltage);
+                return 0;
+            }
+        }
     }
 
     Handle GetPcvHandle() {

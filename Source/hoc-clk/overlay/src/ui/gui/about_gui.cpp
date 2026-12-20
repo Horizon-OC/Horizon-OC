@@ -34,7 +34,6 @@ tsl::elm::ListItem* saltyNXStatusItem = NULL;
 tsl::elm::ListItem* waferCordsItem = NULL;
 tsl::elm::ListItem* ramVoltItem = NULL;
 tsl::elm::ListItem* eristaPLLXItem = NULL;
-tsl::elm::ListItem* dispVoltItem = NULL;
 tsl::elm::ListItem* ramBWItemAll = NULL;
 tsl::elm::ListItem* ramBWItemCpu = NULL;
 tsl::elm::ListItem* ramBWItemGpu = NULL;
@@ -76,9 +75,6 @@ void AboutGui::listUI()
     if(IsMariko()) {
         this->listElement->addItem(ramVoltItem);
     }
-    dispVoltItem =
-        new tsl::elm::ListItem("Display Voltage:");
-    this->listElement->addItem(dispVoltItem);
 
     this->listElement->addItem(
         new tsl::elm::CategoryHeader("Temperatures")
@@ -246,9 +242,6 @@ void AboutGui::refresh()
 
     sprintf(strings[4], "%u.%u / %u mV", context->voltages[HocClkVoltage_EMCVDD2] / 1000U, (context->voltages[HocClkVoltage_EMCVDD2] % 1000U) / 100U, context->voltages[HocClkVoltage_EMCVDDQ] / 1000);
     ramVoltItem->setValue(strings[4]);
-
-    sprintf(strings[5], "%u.%u mV", context->voltages[HocClkVoltage_Display] / 1000U, (context->voltages[HocClkVoltage_Display] % 1000U) / 100U);
-    dispVoltItem->setValue(strings[5]);
 
     sprintf(strings[6], "%u MB/s", context->partLoad[HocClkPartLoad_RamBWAll]);
     ramBWItemAll->setValue(strings[6]);

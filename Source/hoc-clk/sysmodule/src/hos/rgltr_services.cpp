@@ -17,8 +17,7 @@
 
 #include <switch.h>
 
-#include "rgltr.h"
-#include "rgltr_services.h"  // for extern Service g_rgltrSrv, etc.
+#include "rgltr_services.h"
 
 
 // Global service handle
@@ -47,10 +46,6 @@ Result rgltrGetVoltage(RgltrSession *session, u32 *out_volt) {
         *out_volt = temp;
     }
     return rc;
-}
-
-Result rgltrRequestVoltage(RgltrSession *session, u32 microvolt) {
-    return serviceDispatchIn(&session->s, 5, microvolt);
 }
 
 Result rgltrCancelVoltageRequest(RgltrSession *session) {

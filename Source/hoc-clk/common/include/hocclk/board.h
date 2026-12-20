@@ -55,7 +55,6 @@ typedef enum {
     HocClkVoltage_CPU,     // CPU rail
     HocClkVoltage_GPU,     // GPU rail
     HocClkVoltage_EMCVDDQ, // DRAM VDDQ rail
-    HocClkVoltage_Display, // Display rail
     HocClkVoltage_Battery, // Battery voltage
     HocClkVoltage_EnumMax,
 } HocClkVoltage;
@@ -364,8 +363,6 @@ static inline const char* hocClkFormatVoltage(HocClkVoltage voltage, bool pretty
             return pretty ? "VDDQ" : "vddq";
         case HocClkVoltage_SOC:
             return pretty ? "SOC" : "soc";
-        case HocClkVoltage_Display:
-            return pretty ? "Display" : "display";
         default:
             return "unknown";
     }

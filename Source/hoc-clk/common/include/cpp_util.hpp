@@ -20,10 +20,10 @@
 #include <utility>
 
 template<typename F>
-class ScopeGuard {
+class [[nodiscard]] ScopeGuard {
 public:
     ScopeGuard(F&& f)
-     : f(f), engaged(true) {};
+     : f(std::move(f)), engaged(true) {};
 
     ~ScopeGuard() {
         if (engaged)
@@ -31,7 +31,9 @@ public:
     };
 
     ScopeGuard(ScopeGuard&& rhs)
-     : f(std::move(rhs.f)) {};
+     : f(std::move(rhs.f)), engaged(rhs.engaged) {
+        rhs.dismiss();
+    };
 
     void dismiss() { engaged = false; }
 

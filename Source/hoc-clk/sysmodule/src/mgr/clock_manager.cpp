@@ -368,8 +368,6 @@ namespace mgr {
                 I2c_Bq24193_SetInputCurrentLimit(file::config::GetConfigValue(HocClkConfigValue_InputCurrentLimit));
             }
 
-            I2c_BuckConverter_SetMvOut(&I2c_Display, file::config::GetConfigValue(HocClkConfigValue_DisplayVoltage));
-
             if (board::GetConsoleType() == HocClkConsoleType_Aula)
                 display::SetDisplayColorMode((AulaColorMode)file::config::GetConfigValue(HocClkConfigValue_AulaDisplayColorPreset));
             if (file::config::GetConfigValue(HocClkConfigValue_LiveCpuUv)) {

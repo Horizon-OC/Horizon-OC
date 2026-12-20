@@ -93,7 +93,7 @@ namespace file::utils {
         const bool uartEnabled = true;
         #endif
         uartPort = (UartLogPort)config::GetConfigValue(HocClkConfigValue_UartPort);
-        
+
         /* 1MBPS is optimal */
         if(uartPort != UartLogPort_Svc) {
             file::uart::InitializeUartLogging((UartPort)(uartPort + 1), 1000000);

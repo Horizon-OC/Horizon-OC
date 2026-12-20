@@ -38,7 +38,7 @@
 #include "../file/file_utils.hpp"
 #include "../hos/apm_ext.h"
 #include "../hos/integrations.hpp"
-#include "../hos/rgltr.h"
+#include "../hos/rgltr_services.h"
 #include "../tsensor/aotag.hpp"
 #include "../tsensor/soctherm.hpp"
 #include "board.hpp"
@@ -102,7 +102,7 @@ namespace board {
                     i2c::wdt::ResetWdtEnableState();
                     i2c::wdt::Pet();
 
-                    if(board::GetSocType() == HocClkSocType_Mariko && 
+                    if(board::GetSocType() == HocClkSocType_Mariko &&
                        file::config::GetConfigValue(HocClkConfigValue_CPUDVFSMode) == CPUDVFSMode_Modify) {
                         s32 cpuDvfsOffset = file::config::GetConfigValue(HocClkConfigValue_CPUDVFSOffset);
                         cpuDvfsOffset = std::max(cpuDvfsOffset, -80);
@@ -111,7 +111,7 @@ namespace board {
                         if (cpuVmin) {
                             cpuVmin += cpuDvfsOffset;
                         }
-                        
+
                         ApplyCpuMinVolt(cpuVmin, true);
                     }
 
