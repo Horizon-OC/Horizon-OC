@@ -36,7 +36,7 @@ LIBNAMES	:=	minIni
 # major minor patch
 TARGET_VERSION	:= 3.0.0
 KIP_VERSION :=  300
-CUST_REV    :=  7
+CUST_REV    :=  8
 SYSMODULE_DEBUG ?= 0
 
 #---------------------------------------------------------------------------------
