@@ -201,7 +201,6 @@ namespace ams::ldr::hoc::pcv {
     constexpr size_t EmcDvfsTableEntryCount = 64;
     constexpr size_t EmcDvfsTableEntryLimit = EmcDvfsTableEntryCount - 1;
 
-    // The pcv SoC-voltage DVB table is a fixed 32-entry region. (it doesn't need to be larger)
     constexpr size_t DvbTableCapacity = 32;
 
     inline uintptr_t g_pcv_cave      = 0;
