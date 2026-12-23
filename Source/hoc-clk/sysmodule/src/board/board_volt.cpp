@@ -623,14 +623,13 @@ namespace board {
     }
 
     namespace {
-        constexpr size_t MaxPotentialLutSize = 64;
-        size_t LutSize = 33;
+        constexpr size_t LutSize = 33;
         constexpr u32 PmicVmin   = 250;
         constexpr u32 PmicStep   = 5;
 
         struct {
             volatile u32 *lut  = nullptr;
-            u32 table[MaxPotentialLutSize] = {};
+            u32 table[LutSize] = {};
             u32 lastVmin       = 0;
             u32 outputCfg      = 0;
             bool initialized   = false;
@@ -755,13 +754,11 @@ namespace board {
         }
     }
 
-    void InitializeCpuLut(bool kip) {
+    void InitializeCpuLut() {
         InitializeLutPtr();
         CacheCpuLut();
         cpuVoltData.outputCfg = *reinterpret_cast<volatile u32 *>(cldvfs + CL_DVFS_OUTPUT_CFG_0);
-        if(kip) {
-            LutSize = 63; /* Account for patched LUT by KIP */
-        }
+
         cpuVoltData.initialized = true;
     }
 
@@ -801,6 +798,7 @@ namespace board {
 
         return baseVolt;
     }
+
     void ApplyCpuMinVolt(u32 vmin, bool force) {
         if(!force) {
             if (!cpuVoltData.initialized || (vmin == cpuVoltData.lastVmin)) {
@@ -845,7 +843,11 @@ namespace board {
         cpuVoltData.lastVmin = vmin;
     }
 <<<<<<< HEAD
+<<<<<<< HEAD
 
 =======
 >>>>>>> parent of 8ef9334c (dvfs: fix cpu tbreak/HF/LFVmin)
+=======
+
+>>>>>>> parent of 8403386f (64lut)
 }

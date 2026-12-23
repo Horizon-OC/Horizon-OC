@@ -53,8 +53,6 @@
 #include "../i2c/max77620_wdt.hpp"
 #include "../mgr/clock_manager.hpp"
 #include "../file/config.hpp"
-#include "../file/kip.hpp"
-
 namespace board {
 
     u64 clkVirtAddr, dsiVirtAddr, apbVirtAddr, fuseVirtAddr;
@@ -273,7 +271,7 @@ namespace board {
         display::Initialize(&cfg);
 
         CacheDfllData();
-        InitializeCpuLut(file::kip::IsKipLoaded());
+        InitializeCpuLut();
         CacheGpuVoltTable();
 
         rc = pscmInitialize();

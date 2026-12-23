@@ -51,8 +51,6 @@ namespace ams::ldr::hoc::pcv::mariko {
 
         R_TRY(SharedClkBusInstallHooks(data));
 
-        R_TRY(LutWriterInstallHooks(data));
-
 #if HOC_UART_LOG
         R_TRY(ForceVebosityInstallHooks(data));
 #endif
@@ -95,11 +93,14 @@ namespace ams::ldr::hoc::pcv::mariko {
             { "Bus Freq Reloc",    &BusFreqReloc,          1,          &BusFreqRelocPatternFn      },
             { "SOC Volt Asm",      &SocVoltAsm,            1,          &SocVoltPatternFn           },
             { "SOC Volt Limit",    &SocVoltLimit,          1, nullptr,  SocVoltLimitOfficial       },
+<<<<<<< HEAD
             { "CPU Lut Max Asm",   &CpuLutMaxAsm,          1,          &CpuLutAsmPatternFn         },
             { "CPU Lut Max Asm2",  &CpuLutMaxAsm2,         1,          &CpuLutAsmPatternFn2        },
             { "CPU Lut Writer",    &LutWriterFind,         1,          &LutWriterPatternFn         },
             { "Hook Cave",         &DeadDestructorCaveFind, 0,         &CaveFlagRunPatternFn,      0, 0, true },
 
+=======
+>>>>>>> parent of 8403386f (64lut)
             /* Debugging patches */
             #if HOC_UART_LOG
             { "NvLog Redirect",    &NvLogUartRedirect,     1,          &NvLogVsnprintfPatternFn,   0, 0, true },
