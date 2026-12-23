@@ -424,54 +424,32 @@ namespace mgr {
         board::SetHz(HocClkModule_GPU, currentFreq);
     }
 
-    bool IsGpuDvfsEnabled() {
-        return file::config::GetConfigValue(HocClkConfigValue_GPUDVFSMode) == DVFSMode_Hijack;
-    }
+    void ApplyGpuDvfs(u32 targetHz) {
+        s32 dvfsOffset = file::config::GetConfigValue(HocClkConfigValue_DVFSOffset);
+        dvfsOffset = std::max(dvfsOffset, -80);
+        u32 vmin = board::GetMinimumGpuVmin(targetHz / 1000000, board::GetGpuSpeedoBracket());
 
-    bool IsCpuDvfsEnabled() {
-        return board::GetSocType() == HocClkSocType_Mariko && file::config::GetConfigValue(HocClkConfigValue_CPUDVFSMode) == CPUDVFSMode_Modify;
-    }
-
-    void ApplyRamOcDvfs(u32 targetHz) {
-        if (IsGpuDvfsEnabled()) {
-            s32 gpuDvfsOffset = file::config::GetConfigValue(HocClkConfigValue_GPUDVFSOffset);
-            gpuDvfsOffset = std::max(gpuDvfsOffset, -80);
-            u32 gpuVmin = board::GetMinimumGpuVmin(targetHz / 1000000, board::GetGpuSpeedoBracket());
-
-            if (gpuVmin) {
-                gpuVmin += gpuDvfsOffset;
-            }
-
-            /* Prevent console from combusting if for some reason bad shit happens :P */
-            gpuVmin = ClampGpuVoltage(gpuVmin);
-
-            /* Hijack gpu volt table. */
-            board::PcvHijackGpuVolts(gpuVmin);
-
-            /* Update gpu frequency to actually use the voltage. */
-            if (targetHz) {
-                board::SetHz(HocClkModule_GPU, GetCurrentNearestFrequency(HocClkModule_GPU));
-            } else {
-                /* If the target frequency is zero, we reset the frequency to ensure it gets updated even without any frequency override. */
-                board::ResetToStockGpu();
-            }
+        if (vmin) {
+            vmin += dvfsOffset;
         }
 
-        if (IsCpuDvfsEnabled()) {
-            s32 cpuDvfsOffset = file::config::GetConfigValue(HocClkConfigValue_CPUDVFSOffset);
-            cpuDvfsOffset = std::max(cpuDvfsOffset, -80);
-            u32 cpuVmin = board::GetMinimumCpuVmin(targetHz / 1000000, board::GetCpuSpeedoBracket());
+        /* Prevent console from combusting if for some reason bad shit happens :P */
+        vmin = ClampGpuVoltage(vmin);
 
-            if (cpuVmin) {
-                cpuVmin += cpuDvfsOffset;
-            }
+        /* Hijack gpu volt table. */
+        board::PcvHijackGpuVolts(vmin);
 
-            board::ApplyCpuMinVolt(cpuVmin);
+        /* Update gpu frequency to actually use the voltage. */
+        if (targetHz) {
+            board::SetHz(HocClkModule_GPU, GetCurrentNearestFrequency(HocClkModule_GPU));
+        } else {
+            /* If the target frequency is zero, we reset the frequency to ensure it gets updated even without any frequency override. */
+            board::ResetToStockGpu();
         }
     }
 
     void DVFSReset() {
-        if (IsGpuDvfsEnabled()) {
+        if (file::config::GetConfigValue(HocClkConfigValue_DVFSMode) == DVFSMode_Hijack) {
             board::PcvHijackGpuVolts(0);  // Reset to vMin
 
             u32 targetHz = GetNearestOverrideHz(HocClkModule_GPU);
@@ -479,10 +457,6 @@ namespace mgr {
             board::ResetToStockGpu();
             if (targetHz)
                 board::SetHz(HocClkModule_GPU, targetHz);
-        }
-
-        if (IsCpuDvfsEnabled()) {
-            board::ApplyCpuMinVolt(0);
         }
     }
 
@@ -530,11 +504,11 @@ namespace mgr {
         u32 nearestFreq = GetCurrentNearestFrequency(HocClkModule_MEM);
 
         if (targetRamHz > nearestFreq) {
-            ApplyRamOcDvfs(targetRamHz);
+            ApplyGpuDvfs(targetRamHz);
             board::SetHz(HocClkModule_MEM, targetRamHz);
         } else if (targetRamHz < nearestFreq) {
             board::SetHz(HocClkModule_MEM, targetRamHz);
-            ApplyRamOcDvfs(targetRamHz);
+            ApplyGpuDvfs(targetRamHz);
         }
     }
 
@@ -616,10 +590,9 @@ namespace mgr {
                                        targetHz / 100000 - targetHz / 1000000 * 10);
 
                     // The logic MUST be done in this order otherwise you WILL get crashes
-                    if (module == HocClkModule_MEM && targetHz > oldHz) {
-                        ApplyRamOcDvfs(targetHz);
+                    if (module == HocClkModule_MEM && targetHz > oldHz && file::config::GetConfigValue(HocClkConfigValue_DVFSMode) == DVFSMode_Hijack) {
+                        ApplyGpuDvfs(targetHz);
                     }
-
                     board::SetHz((HocClkModule)module, nearestHz);
                     gContext.freqs[module] = nearestHz;
 
@@ -627,13 +600,12 @@ namespace mgr {
                         gContext.stable.freqs[module] = nearestHz;
                     }
 
-                    if (module == HocClkModule_MEM && targetHz < oldHz) {
-                        ApplyRamOcDvfs(targetHz);
+                    if (module == HocClkModule_MEM && targetHz < oldHz && file::config::GetConfigValue(HocClkConfigValue_DVFSMode) == DVFSMode_Hijack) {
+                        ApplyGpuDvfs(targetHz);
                     }
 
-                    if (module == HocClkModule_MEM && file::config::GetConfigValue(HocClkConfigValue_GPUDVFSMode) == DVFSMode_Hijack)
+                    if (module == HocClkModule_MEM && file::config::GetConfigValue(HocClkConfigValue_DVFSMode) == DVFSMode_Hijack)
                         didHijackPcv = false;
-
                 }
             } else {
                 HandleFreqReset((HocClkModule)module, isBoost, didHijackPcv);
@@ -665,13 +637,9 @@ namespace mgr {
         // restore clocks to stock values on app or profile change
         if (hasChanged) {
             board::ResetToStock();
-            if (IsGpuDvfsEnabled()) {
+            if (file::config::GetConfigValue(HocClkConfigValue_DVFSMode) == DVFSMode_Hijack) {
                 board::PcvHijackGpuVolts(0);
                 board::ResetToStockGpu();
-            }
-
-            if (IsCpuDvfsEnabled()) {
-                board::ApplyCpuMinVolt(0);
             }
             WaitForNextTick();
         }

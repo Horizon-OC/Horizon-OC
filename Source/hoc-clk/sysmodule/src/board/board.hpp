@@ -48,7 +48,6 @@ namespace board {
     extern HocClkConsoleType gConsoleType;
     extern FuseData fuseData;
     extern u8 speedoBracket;
-    extern u8 cpuSpeedoBracket;
 
     void Initialize();
     void Exit();
@@ -57,7 +56,6 @@ namespace board {
     u8 GetFuseDramId();
     u8 GetDramID();
     u8 GetGpuSpeedoBracket();
-    u8 GetCpuSpeedoBracket();
     bool IsDram8GB();
     void SetDisplayRefreshDockedState(bool docked);
     FuseData *GetFuseData();
