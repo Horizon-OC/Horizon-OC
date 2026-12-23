@@ -524,6 +524,24 @@ namespace ams::ldr::hoc::pcv::mariko {
         R_SUCCEED();
     }
 
+    void Get32LutEmcList(std::vector<u32> &emcList) {
+        /* No need to reduce outside of 33MHz stepmode. */
+        if (C.stepMode != StepMode_33MHz || emcList.size() <= DvfsTableEntryLimit) {
+            return;
+        }
+
+        /* Add every other oc entry. */
+        std::vector<u32> reduced(emcList.begin(), emcList.begin() + mariko::MtcTableCountDefault);
+        for (size_t i = mariko::MtcTableCountDefault; i < emcList.size(); i += 2) {
+            reduced.push_back(emcList[i]);
+        }
+
+        TruncateToLutLimit(reduced, DvfsTableEntryLimit);
+        AppendMaxEmc(reduced);
+
+        emcList = std::move(reduced);
+    }
+
     Result MemFreqDvbTable(u32 *ptr) {
         DvbEntry *default_end = reinterpret_cast<DvbEntry *>(ptr);
         DvbEntry *new_start   = default_end + 1;
