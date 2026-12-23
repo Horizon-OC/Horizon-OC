@@ -98,7 +98,6 @@ namespace ams::ldr::hoc::pcv::mariko {
             { "CPU Lut Max Asm",   &CpuLutMaxAsm,          1,          &CpuLutAsmPatternFn         },
             { "CPU Lut Max Asm2",  &CpuLutMaxAsm2,         1,          &CpuLutAsmPatternFn2        },
             { "CPU Lut Writer",    &LutWriterFind,         1,          &LutWriterPatternFn         },
-            { "CPU Dvco Rate Cfg", &CpuLutDvcoRateCfg,     1,          &CpuLutDvcoRateCfgPatternFn },
             { "Hook Cave",         &DeadDestructorCaveFind, 0,         &CaveFlagRunPatternFn,      0, 0, true },
 
             /* Debugging patches */
