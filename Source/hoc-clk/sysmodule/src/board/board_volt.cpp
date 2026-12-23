@@ -32,7 +32,6 @@
 #include "board_volt.hpp"
 #include "../file/config.hpp"
 #include "pcv_types.h"
-#include "switch/result.h"
 
 namespace board {
 
@@ -142,11 +141,10 @@ namespace board {
             return 1581000000;
         } else {
             switch (table) {
-                case CPU_DEFAULT_TABLE ... CPU_TBREAK_1581:
+                case 1 ... 2:
+                case 4:
                     return 1581000000;
-                case CPU_EXTREME_TABLE:
-                    return 2091000000;
-                case CPU_TBREAK_1683:
+                case 3:
                     return 1683000000;
                 default:
                     return 1581000000;
@@ -640,6 +638,7 @@ namespace board {
         } cpuVoltData;
     }
 
+    namespace {
         inline void DataSyncBarrier() {
             __asm__ volatile("dsb sy" ::: "memory");
         }
@@ -683,8 +682,7 @@ namespace board {
             constexpr u32 Shift = 8;
             constexpr u32 Mask  = 0x3F << Shift;
             /* Index is always 0 for us. */
-            u32 tbreak = board::CalculateTbreak(file::config::GetConfigValue(KipConfigValue_tableConf));
-            u32 MinLutIndex = GetLutCode(GetHz(HocClkModule_CPU) >= tbreak ? file::config::GetConfigValue(KipConfigValue_marikoCpuHighVmin) : file::config::GetConfigValue(KipConfigValue_marikoCpuLowVmin));
+            constexpr u32 MinLutIndex = 0;
 
             volatile u32 *reg = reinterpret_cast<volatile u32 *>(cldvfs + CL_DVFS_OUTPUT_CFG_0);
 
@@ -758,7 +756,7 @@ namespace board {
                 lut[i] = lut[validCount - 1];
             }
         }
-
+    }
 
     void InitializeCpuLut(bool kip) {
         if (kip) {
@@ -773,12 +771,6 @@ namespace board {
 
         cpuVoltData.initialized = true;
 
-        for (u32 i = 0; i < LutSize; i++) {
-            file::utils::LogLine("[dvfs] CPU Real LUT %d: %dmV", i, GetLutVolt(*(u32*)(cldvfs + CL_DVFS_LUT_TABLE_0 + (i * sizeof(u32)))));
-        }
-    }
-
-    void PrintCpuLut() {
         for (u32 i = 0; i < LutSize; i++) {
             file::utils::LogLine("[dvfs] CPU Real LUT %d: %dmV", i, GetLutVolt(*(u32*)(cldvfs + CL_DVFS_LUT_TABLE_0 + (i * sizeof(u32)))));
         }
@@ -863,5 +855,8 @@ namespace board {
 
         cpuVoltData.lastVmin = vmin;
     }
+<<<<<<< HEAD
 
+=======
+>>>>>>> parent of 8ef9334c (dvfs: fix cpu tbreak/HF/LFVmin)
 }
