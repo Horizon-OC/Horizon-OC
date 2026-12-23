@@ -20,8 +20,8 @@
 
 #pragma once
 
-#define CUST_REV 7
-#define KIP_VERSION 300
+#define CUST_REV 8
+#define KIP_VERSION 270
 
 #include "oc_common.hpp"
 #include "pcv/pcv_common.hpp"

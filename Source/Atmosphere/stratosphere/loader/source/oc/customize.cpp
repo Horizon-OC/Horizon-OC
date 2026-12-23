@@ -19,14 +19,15 @@
  */
 
 #include "customize.hpp"
+#include <stratosphere.hpp>
 
 /* Never edit these. */
-#define AUTO 0
-#define ENABLED 1
-#define DISABLED 0
-#define DEACTIVATED_GPU_FREQ 2000
-#define GPU_MIN_MIN_VOLT 480000
-#define CPU_MAX_MAX_VOLT 1235000
+static constexpr u32 AUTO = 0;
+static constexpr u32 ENABLED = 1;
+static constexpr u32 DISABLED = 0;
+static constexpr u32 DEACTIVATED_GPU_FREQ = 2000;
+static constexpr u32 GPU_MIN_MIN_VOLT  = 480000;
+static constexpr u32 CPU_MAX_MAX_VOLT  = 1235000;
 
 namespace ams::ldr::hoc {
 
