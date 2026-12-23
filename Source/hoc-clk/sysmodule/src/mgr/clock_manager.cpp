@@ -466,7 +466,7 @@ namespace mgr {
                 cpuVmin += cpuDvfsOffset;
             }
 
-            board::ApplyCpuMinVolt(cpuVmin, false);
+            board::ApplyCpuMinVolt(cpuVmin);
         }
     }
 
@@ -482,7 +482,7 @@ namespace mgr {
         }
 
         if (IsCpuDvfsEnabled()) {
-            board::ApplyCpuMinVolt(0, false);
+            board::ApplyCpuMinVolt(0);
         }
     }
 
@@ -671,7 +671,7 @@ namespace mgr {
             }
 
             if (IsCpuDvfsEnabled()) {
-                board::ApplyCpuMinVolt(0, false);
+                board::ApplyCpuMinVolt(0);
             }
             WaitForNextTick();
         }
