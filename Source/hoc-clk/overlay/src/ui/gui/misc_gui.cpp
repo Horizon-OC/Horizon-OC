@@ -812,7 +812,7 @@ class GeneralSettingsSubMenuGui : public MiscGui {
         this->listElement->addItem(new CompactCategoryHeader("Logging"));
         addConfigToggle(HocClkConfigValue_FileLogging, nullptr);
         addConfigToggle(HocClkConfigValue_UartLogging, nullptr);
-        
+
         tsl::elm::CustomDrawer *uartPortWarning = new tsl::elm::CustomDrawer([](tsl::gfx::Renderer *renderer, s32 x, s32 y, s32 w, s32 h) {
             renderer->drawString("\uE150 The Right/Left Joycon ports ", false, x + 20, y + 30, 18, tsl::style::color::ColorText);
             renderer->drawString("will cause crashes on launch if not", false, x + 20, y + 50, 18, tsl::style::color::ColorText);
@@ -1413,14 +1413,14 @@ struct RamTimingPresetRow {
 };
 
 static const RamTimingPresetRow kMarikoRamTimingPresets[] = {
-    { { 32, 33, 34 }, { { 4, 4, 5, 4, 2, 6, 5, 6 } }, { { 6, 6, 7, 5, 2, 6, 5, 6 } } },              // WT:B
-    { { 3, 5, 6, 29, 30, 31 }, { { 3, 3, 2, 1, 5, 5, 4, 6 } }, { { 4, 4, 4, 2, 7, 6, 5, 6 } } },     // NEE / x267
-    { { 17, 19, 24 }, { { 4, 4, 5, 4, 5, 5, 6, 6 } }, { { 4, 4, 8, 5, 5, 6, 7, 6 } } },              // AA-MGCL 4GB
-    { { 11, 15 }, { { 2, 2, 2, 1, 4, 4, 4, 6 } }, { { 3, 5, 3, 2, 5, 4, 5, 6 } } },                  // WT:E
-    { { 8, 12 }, { { 3, 2, 4, 1, 4, 4, 4, 6 } }, { { 4, 3, 8, 1, 5, 4, 4, 6 } } },                   // AM-MGCJ 4GB
-    { { 25, 26, 27 }, { { 4, 4, 2, 4, 4, 6, 3, 6 } }, { { 5, 5, 4, 4, 5, 6, 5, 6 } } },              // WT:F
-    { { 20, 21, 22 }, { { 4, 4, 4, 3, 4, 5, 6, 6 } }, { { 4, 4, 8, 4, 5, 6, 8, 6 } } },              // AB-MGCL
-    { { 10, 14 }, { { 2, 2, 3, 0, 1, 2, 2, 6 } }, { { 5, 3, 4, 1, 8, 3, 3, 6 } } },                  // NME
+    { { 32, 33, 34 }, { { 4, 4, 5, 4, 4, 6, 5, 6 } }, { { 6, 6, 7, 5, 4, 6, 5, 6 } } },              // WT:B
+    { { 3, 5, 6, 29, 30, 31 }, { { 3, 3, 2, 1, 7, 5, 4, 6 } }, { { 4, 4, 4, 2, 9, 6, 5, 6 } } },     // NEE / x267
+    { { 17, 19, 24 }, { { 4, 4, 5, 4, 7, 5, 6, 6 } }, { { 4, 4, 8, 5, 7, 6, 7, 6 } } },              // AA-MGCL 4GB
+    { { 11, 15 }, { { 2, 2, 2, 1, 6, 4, 4, 6 } }, { { 3, 5, 3, 2, 7, 4, 5, 6 } } },                  // WT:E
+    { { 8, 12 }, { { 3, 2, 4, 1, 6, 4, 4, 6 } }, { { 4, 3, 8, 1, 7, 4, 4, 6 } } },                   // AM-MGCJ 4GB
+    { { 25, 26, 27 }, { { 4, 4, 2, 4, 6, 6, 3, 6 } }, { { 5, 5, 4, 4, 7, 6, 5, 6 } } },              // WT:F
+    { { 20, 21, 22 }, { { 4, 4, 4, 3, 6, 5, 6, 6 } }, { { 4, 4, 8, 4, 7, 6, 8, 6 } } },              // AB-MGCL
+    { { 10, 14 }, { { 2, 2, 3, 0, 3, 2, 2, 6 } }, { { 5, 3, 4, 1, 10, 3, 3, 6 } } },                  // NME
 };
 
 static const RamTimingPresetSet kEristaCommonTiming = { { 4, 4, 4, 0, 1, 5, 4, 6 } };
