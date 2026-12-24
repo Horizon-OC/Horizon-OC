@@ -14,9 +14,10 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "pcv_mariko_cave.hpp"
+#include <stratosphere.hpp>
+#include "pcv_cave.hpp"
 
-namespace ams::ldr::hoc::pcv::mariko {
+namespace ams::ldr::hoc::pcv {
 
     namespace {
 

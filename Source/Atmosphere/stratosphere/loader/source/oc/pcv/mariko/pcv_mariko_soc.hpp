@@ -20,7 +20,6 @@
 
 namespace ams::ldr::hoc::pcv::mariko {
 
-    extern u32 *nsoStart;
 
     /* Movz */
     /*

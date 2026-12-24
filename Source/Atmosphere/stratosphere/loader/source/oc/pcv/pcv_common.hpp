@@ -205,6 +205,7 @@ namespace ams::ldr::hoc::pcv {
 
     inline uintptr_t g_pcv_cave      = 0;
     inline size_t    g_pcv_cave_size = 0;
+    inline u32      *nsoStart        = nullptr; /* Start of the module being patched. */
 
     template<typename T>
     size_t GetDvfsTableEntryCount(T *table_head) {

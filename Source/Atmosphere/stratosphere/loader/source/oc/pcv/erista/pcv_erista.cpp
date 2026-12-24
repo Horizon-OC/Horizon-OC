@@ -24,6 +24,7 @@
 #include "../../mtc_timing_value.hpp"
 #include "pcv_erista_cpu.hpp"
 #include "pcv_erista_gpu.hpp"
+#include "../common/pcv_cave.hpp"
 #include "pcv_erista_mtc.hpp"
 #include "calculate_timings_erista.hpp"
 
@@ -31,9 +32,9 @@ namespace ams::ldr::hoc::pcv::erista {
 
     DEFINE_HOOK_PAYLOAD_PTR(HookPayloadData, e_HookPayloadData);
 
-    u32 *nsoStart;
-
     Result InstallHooks() {
+        R_TRY(CaveInstall());
+
         R_TRY(Hooks().CheckEnabled());
 
         R_TRY(Hooks().CopyPayload());
@@ -69,6 +70,7 @@ namespace ams::ldr::hoc::pcv::erista {
             {"MEM Freq Max",      &MemFreqMax,             0, nullptr,  EmcClkOSLimit        },
             {"MEM Freq PLLM",     &MemFreqPllmLimit,       2, nullptr,  EmcClkPllmLimit      },
             {"MEM Volt",          &MemVoltHandler,         2, nullptr,  MemVoltHOS           },
+            {"Hook Cave",         &DeadDestructorCaveFind, 0,         &CaveFlagRunPatternFn,      0, 0, true },
         };
 
         for (uintptr_t ptr = mapped_nso; ptr <= mapped_nso + nso_size - sizeof(EristaMtcTable); ptr += sizeof(u32)) {

@@ -20,9 +20,8 @@
 #include "../pcv_asm.hpp"
 #include "../pcv_hook.hpp"
 
-namespace ams::ldr::hoc::pcv::mariko {
+namespace ams::ldr::hoc::pcv {
 
-    extern u32 *nsoStart;
 
     constexpr u32 CaveFlagChunkCount    = 4;
     constexpr u32 CaveFlagChunkInsCount = 4;
