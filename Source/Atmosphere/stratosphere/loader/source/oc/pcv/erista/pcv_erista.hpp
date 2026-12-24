@@ -35,7 +35,6 @@ namespace ams::ldr::hoc::pcv::erista {
     };
     DECLARE_HOOK_PAYLOAD_PTR(HookPayloadData, e_HookPayloadData);
 
-    extern u32 *nsoStart;
 
     void Patch(uintptr_t mapped_nso, size_t nso_size);
 

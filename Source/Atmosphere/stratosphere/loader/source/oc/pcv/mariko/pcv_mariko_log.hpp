@@ -20,7 +20,6 @@
 
 namespace ams::ldr::hoc::pcv::mariko {
 
-    extern u32 *nsoStart;
     extern size_t g_nso_size;
 
     inline bool ForceVerbosityPatternFn(u32 *ptr) {

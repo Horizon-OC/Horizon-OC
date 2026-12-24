@@ -26,7 +26,6 @@
 
 namespace ams::ldr::hoc::pcv::mariko {
 
-    extern u32 *nsoStart;
 
     struct DvbEntry {
         u64 freq;

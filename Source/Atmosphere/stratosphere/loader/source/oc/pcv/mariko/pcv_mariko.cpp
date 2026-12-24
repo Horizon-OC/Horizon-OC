@@ -29,12 +29,11 @@
 #include "pcv_mariko_mtc.hpp"
 #include "pcv_mariko_soc.hpp"
 #include "pcv_mariko_log.hpp"
-#include "pcv_mariko_cave.hpp"
+#include "../common/pcv_cave.hpp"
 #include "calculate_timings_mariko.hpp"
 
 namespace ams::ldr::hoc::pcv::mariko {
 
-    u32 *nsoStart;
     size_t g_nso_size = 0;
 
     DEFINE_HOOK_PAYLOAD_PTR(HookPayloadData, m_HookPayloadData);

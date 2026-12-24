@@ -28,7 +28,6 @@
 
 namespace ams::ldr::hoc::pcv::mariko {
 
-    extern u32 *nsoStart;
 
     /* Maybe a cleaner way to do this? */
     inline bool LutWriterPatternFn(u32 *ptr) {
