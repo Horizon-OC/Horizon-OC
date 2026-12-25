@@ -233,7 +233,7 @@ std::vector<std::string> ConfigInfoStrings(HocClkConfigValue val, bool isMariko,
                 "RAM VDDQ voltage",
                 "Increasing this may help, but the default value is usually good enough.",
                 "Undervolting RAM is pointless and may hurt performance and stability",
-                "Default: 600 mV"
+                "Default: 640 mV"
             };
 
         case KipConfigValue_stepMode:
@@ -247,7 +247,7 @@ std::vector<std::string> ConfigInfoStrings(HocClkConfigValue val, bool isMariko,
                 " - JEDEC:",
                 "   - 1600, 1866, 1996, 2133, 2400, 2666, 2933 and 3200 MHz are used",
                 "The RAM max clock will always be available regardless of the step mode, but the intermediate frequencies will be limited by the selected step mode.",
-                "This setting does not affect performance and the option you choose mostly is based on your personal taste",                
+                "This setting does not affect performance and the option you choose mostly is based on your personal taste",
                 "Default: 66 MHz",
             };
 
