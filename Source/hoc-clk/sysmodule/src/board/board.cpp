@@ -194,7 +194,7 @@ namespace board {
             ASSERT_RESULT_OK(rc, "pcvInitialize");
         }
 
-        rc = apmExtInitialize();
+        rc = apmExtInitializeSys();
         ASSERT_RESULT_OK(rc, "apmExtInitialize");
 
         rc = psmInitialize();
@@ -292,14 +292,13 @@ namespace board {
     }
 
     void Exit() {
-
         if (HOSSVC_HAS_CLKRST) {
             clkrstExit();
         } else {
             pcvExit();
         }
 
-        apmExtExit();
+        apmExtExitSys();
         psmExit();
         rgltrExit();
         if (HOSSVC_HAS_TC) {

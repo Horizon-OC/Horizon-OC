@@ -32,8 +32,8 @@ extern "C" {
 
 #include <switch.h>
 
-Result apmExtInitialize(void);
-void apmExtExit(void);
+Result apmExtInitializeSys(void);
+void apmExtExitSys(void);
 
 Result apmExtGetPerformanceMode(u32 *out_mode);
 Result apmExtSysRequestPerformanceMode(u32 mode);
