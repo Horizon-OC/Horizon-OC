@@ -495,7 +495,9 @@ namespace file::config {
             file::utils::LogLine("[cfg] Profiles migration done");
 
             file::utils::LogLine("[cfg] Renaming legacy config to config.ini.migrated");
-            if (rename(gLegacyPath.c_str(), (gLegacyPath + ".migrated").c_str()) != 0) {
+            const std::string backupPath = gLegacyPath + ".migrated";
+            remove(backupPath.c_str());
+            if (rename(gLegacyPath.c_str(), backupPath.c_str()) != 0) {
                 file::utils::LogLine("[cfg] WARNING: Failed to rename legacy config file");
             }
             gMigrationHappened = true;

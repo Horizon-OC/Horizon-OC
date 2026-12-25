@@ -111,7 +111,7 @@ namespace board {
             }
         }
     }
-    
+
     void FetchHardwareInfos() {
         ReadFuses(fuseData, fuseVirtAddr);
         SetGpuBracket(fuseData.gpuSpeedo, speedoBracket);
@@ -160,7 +160,7 @@ namespace board {
             ASSERT_RESULT_OK(rc, "pcvInitialize");
         }
 
-        rc = apmExtInitialize();
+        rc = apmExtInitializeSys();
         ASSERT_RESULT_OK(rc, "apmExtInitialize");
 
         rc = psmInitialize();
@@ -249,20 +249,19 @@ namespace board {
 
         rc = threadCreate(&s_pscThread, PscThreadFunc, nullptr, NULL, 0x1000, 0x10, 3);
         ASSERT_RESULT_OK(rc, "threadCreate");
-        
+
         rc = threadStart(&s_pscThread);
         ASSERT_RESULT_OK(rc, "threadStart");
     }
 
     void Exit() {
-
         if (HOSSVC_HAS_CLKRST) {
             clkrstExit();
         } else {
             pcvExit();
         }
 
-        apmExtExit();
+        apmExtExitSys();
         psmExit();
         rgltrExit();
         if (HOSSVC_HAS_TC) {
@@ -282,7 +281,7 @@ namespace board {
         batteryInfoExit();
         pmdmntExit();
         nvExit();
-        
+
         eventFire(&s_pscModule.event);
         threadWaitForExit(&s_pscThread);
         threadClose(&s_pscThread);

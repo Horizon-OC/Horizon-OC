@@ -25,43 +25,58 @@
  */
 
 #include <stdatomic.h>
+#include "switch/kernel/mutex.h"
+#include "switch/result.h"
+#include "switch/sf/service.h"
 
 #include "apm_ext.h"
 
 static Service g_apmSrv;
 static Service g_apmSysSrv;
 static atomic_size_t g_refCnt;
+static Mutex g_apm_mutex;
 
-Result apmExtInitialize(void) {
+Result apmExtInitializeSys(void) {
     g_refCnt++;
 
-    if (serviceIsActive(&g_apmSrv)) {
+    if (serviceIsActive(&g_apmSysSrv)) {
         return 0;
     }
 
-    Result rc = 0;
-
-    rc = smGetService(&g_apmSrv, "apm");
-    if (R_SUCCEEDED(rc)) {
-        rc = smGetService(&g_apmSysSrv, "apm:sys");
-    }
+    Result rc = smGetService(&g_apmSysSrv, "apm:sys");
 
     if (R_FAILED(rc)) {
-        apmExtExit();
+        serviceClose(&g_apmSysSrv);
     }
 
     return rc;
 }
 
-void apmExtExit(void) {
+void apmExtExitSys(void) {
     if (--g_refCnt == 0) {
-        serviceClose(&g_apmSrv);
         serviceClose(&g_apmSysSrv);
     }
 }
 
+static Result _apmExtDispatch(u32 cmd_id, const void *in, const u32 in_size, void *out, const u32 out_size) {
+    mutexLock(&g_apm_mutex);
+    Service apm_service;
+
+    Result rc = smGetService(&apm_service, "apm");
+
+    if (R_SUCCEEDED(rc)) {
+        rc = serviceDispatchImpl(&apm_service, cmd_id, in, in_size, out, out_size, (SfDispatchParams){0});
+    }
+
+    serviceClose(&apm_service);
+
+    mutexUnlock(&g_apm_mutex);
+
+    return rc;
+}
+
 Result apmExtGetPerformanceMode(u32 *out_mode) {
-    return serviceDispatchOut(&g_apmSrv, 1, *out_mode);
+    return _apmExtDispatch(1, NULL, 0, out_mode, sizeof(*out_mode));
 }
 
 Result apmExtSysRequestPerformanceMode(u32 mode) {
