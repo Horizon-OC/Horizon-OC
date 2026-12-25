@@ -1,3 +1,9 @@
+/*
+ * From CUDA-95NX (https://github.com/Anxietytimmy/CUDA-95NX)
+ * Copyright (c) StanislavPetrovV
+ * Copyright (c) 2026 Anxietytimmy
+ * Licensed under the GNU General Public License v2.
+ */
 #include "cuda95.h"
 
 #include <switch.h>
