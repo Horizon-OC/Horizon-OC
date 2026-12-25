@@ -1,4 +1,10 @@
 #version 430 core
+/*
+ * From CUDA-95NX (https://github.com/Anxietytimmy/CUDA-95NX)
+ * Copyright (c) StanislavPetrovV
+ * Copyright (c) 2026 Anxietytimmy
+ * Licensed under the GNU General Public License v2.
+ */
 // CRAWLING IN MY SKINNNNNN
 // THESE WOUNDS THEY WILL NOT HEALLLLLLLL
 // Furmark bored the fuck out of me tbh although the black hole bench I do want to revisit but thats besides the point. 

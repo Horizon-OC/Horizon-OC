@@ -1,4 +1,10 @@
 #version 430 core
+/*
+ * From CUDA-95NX (https://github.com/Anxietytimmy/CUDA-95NX)
+ * Copyright (c) StanislavPetrovV
+ * Copyright (c) 2026 Anxietytimmy
+ * Licensed under the GNU General Public License v2.
+ */
 layout(local_size_x = 16, local_size_y = 16) in;
 
 layout(std430, binding = 0) readonly buffer DataBuffer {

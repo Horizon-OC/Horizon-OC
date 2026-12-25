@@ -346,6 +346,8 @@ class CreditsSubMenu : public AboutGui {
                 new tsl::elm::ListItem("Blaise25")
             );
 
+            this->listElement->addItem(new tsl::elm::ListItem("Anxiety Timmy"));
+
             this->listElement->addItem(
                 new tsl::elm::ListItem("tetetete-ctrl")
             );

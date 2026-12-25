@@ -1,3 +1,9 @@
+/*
+ * From Furmark-NX (https://github.com/Anxietytimmy/Furmark-NX)
+ * Copyright (c) StanislavPetrovV
+ * Copyright (c) 2026 Anxietytimmy
+ * Licensed under the GNU General Public License v2.
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

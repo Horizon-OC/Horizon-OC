@@ -224,6 +224,7 @@ The averages are only for reference. Each ram is different and must be tuned ind
 * **Souldbminer** - hoc-clk and loader development
 * **Lightos** - Loader patches development, hoc-clk development, guides
 * **HAZEL** - Perfect DRAM timings help
+* **Anxiety Timmy** - Furmark-NX and CUDA-95NX
 * **TDRR** - HOC Logo Design
 * **tetetete-ctrl** - Website design
 * **SciresM** - Atmosphere CFW
