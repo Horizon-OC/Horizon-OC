@@ -42,7 +42,7 @@ while [ $# -gt 0 ]; do
                 esac
             done
             if [ "$SKIP_GOT" -eq 0 ]; then
-                echo "Missing value for -s/--skip: expected one or more of: ldr clk hek btb exos sm zip" >&2
+                echo "Missing value for -s/--skip: expected one or more of: ldr clk btb exos sm zip" >&2
                 exit 1
             fi
             continue
@@ -50,7 +50,7 @@ while [ $# -gt 0 ]; do
         --skip=*)
             SKIP_ADD="$(printf '%s' "${1#*=}" | tr ',A-Z' ' a-z')"
             if [ -z "$(printf '%s' "$SKIP_ADD" | tr -d ' ')" ]; then
-                echo "Missing value for --skip: expected one or more of: ldr clk hek btb exos sm zip" >&2
+                echo "Missing value for --skip: expected one or more of: ldr clk btb exos sm zip" >&2
                 exit 1
             fi
             SKIP="$SKIP $SKIP_ADD"
@@ -118,10 +118,10 @@ require_toolchain() {
 
 for _s in $SKIP; do
     case "$_s" in
-        ldr|clk|hek|btb|exos|sm|zip)
+        ldr|clk|btb|exos|sm|zip)
             ;;
         *)
-            echo "Unknown skip component: $_s (valid components: ldr clk hek btb exos sm zip)" >&2
+            echo "Unknown skip component: $_s (valid components: ldr clk btb exos sm zip)" >&2
             exit 1
             ;;
     esac
@@ -301,38 +301,6 @@ fi
 if [ "$EXT" -eq 1 ]; then
     echo
     echo "*** Compiling extensions ***"
-
-    if should_skip hek; then
-        echo
-        echo "*** Skipping custom Hekate ***"
-    else
-        require_toolchain DEVKITARM arm-none-eabi-gcc base_rules "custom Hekate (devkitARM)"
-
-        HEKATE_DIR="$ROOT_DIR/Source/hekate"
-        HEKATE_URL="https://github.com/Horizon-OC/hekate.git"
-
-        if [ ! -d "$HEKATE_DIR" ]; then
-            echo
-            echo "*** Cloning custom Hekate ***"
-            git clone "$HEKATE_URL" "$HEKATE_DIR" || exit 1
-        else
-            echo
-            echo "*** Updating custom Hekate ***"
-            git -C "$HEKATE_DIR" pull --ff-only || exit 1
-        fi
-
-        cd "$HEKATE_DIR" || exit 1
-        echo
-        echo "*** Compiling custom Hekate ***"
-        # Prevent crash on MSYS2
-        make -j"$JOBS" SHELL=/usr/bin/bash || exit 1
-        echo
-
-        mkdir -p "$DIST_DIR/bootloader/sys/"
-        cp -v output/nyx.bin "$DIST_DIR/bootloader/sys/nyx.bin"
-        cp -v output/hekate.bin "$DIST_DIR/bootloader/update.bin"
-        cp -v output/hekate.bin "$DIST_DIR/payload.bin"
-    fi
 
     if should_skip btb; then
         echo
