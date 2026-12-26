@@ -1423,8 +1423,8 @@ static const RamTimingPresetRow kMarikoRamTimingPresets[] = {
     { { 10, 14 }, { { 2, 2, 3, 0, 3, 2, 1, 6 } }, { { 5, 3, 4, 1, 10, 3, 2, 6 } } },                 // NME
 };
 
-static const RamTimingPresetSet kEristaCommonTiming = { { 4, 4, 4, 0, 1, 5, 4, 6 } };
-static const RamTimingPresetSet kEristaSTTiming = { { 4, 5, 9, 1, 2, 6, 4, 6 } };
+static const RamTimingPresetSet kEristaCommonTiming = { { 4, 4, 4, 0, 1, 5, 1, 6 } };
+static const RamTimingPresetSet kEristaSTTiming = { { 4, 5, 9, 1, 2, 6, 1, 6 } };
 
 // 8GB DRAM modules are commonly used for ram upgrade
 // and are not representative of the actual ram in the console
