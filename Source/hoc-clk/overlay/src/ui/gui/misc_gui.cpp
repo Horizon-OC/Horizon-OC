@@ -2331,10 +2331,8 @@ class RamLatenciesSubmenuGui : public MiscGui {
             this->listElement->addItem(graph);
         }
 
-        const int readTierCount = IsMariko() ? 4 : 3;
-
         this->listElement->addItem(new CompactCategoryHeader("Read Latency"));
-        for (int i = 0; i < readTierCount; i++)
+        for (int i = 0; i < 4; i++)
             addLatencyRow(kTierLabels[i], i, kLatencyRKeys);
 
         this->listElement->addItem(new CompactCategoryHeader("Write Latency"));
