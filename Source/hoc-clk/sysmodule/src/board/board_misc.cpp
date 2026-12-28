@@ -33,14 +33,14 @@ namespace board {
     Thread miscThread;
     u8 fanLevel = 0;
     PwmChannelSession *_iCon;
+    Result gPwmCheck;
 
-    void MiscThreadFunc(void *pwmCheckPtr) {
-        Result pwmCheck = *static_cast<Result *>(pwmCheckPtr);
+    void MiscThreadFunc(void *) {
         double temp = 0;
         double rotationDuty = 0;
 
         while (true) {
-            if (R_SUCCEEDED(pwmCheck)) {
+            if (R_SUCCEEDED(gPwmCheck)) {
                 if (R_SUCCEEDED(pwmChannelSessionGetDutyCycle(_iCon, &temp))) {
                     temp *= 10;
                     temp = trunc(temp);
@@ -60,7 +60,8 @@ namespace board {
 
     void StartMiscThread(Result pwmCheck, PwmChannelSession *iCon) {
         _iCon = iCon;
-        threadCreate(&miscThread, MiscThreadFunc, &pwmCheck, NULL, 0x1000, 0x10, 3);
+        gPwmCheck = pwmCheck;
+        threadCreate(&miscThread, MiscThreadFunc, nullptr, NULL, 0x1000, 0x10, 3);
         threadStart(&miscThread);
     }
 
