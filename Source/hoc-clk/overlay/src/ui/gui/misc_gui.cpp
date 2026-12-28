@@ -968,6 +968,10 @@ class ExperimentalSettingsSubMenuGui : public MiscGui {
             addConfigButton(HocClkConfigValue_AulaDisplayColorPreset, "Display Color Preset", ValueRange(0, 1, 1, "", 0), "Display Color Preset",
                             &thresholdsDisabled, {}, displayClrPreset, false, false);
         }
+
+        addHeaderSpacer();
+        this->listElement->addItem(new CompactCategoryHeader("Safety Settings"));
+        addConfigToggle(HocClkConfigValue_Watchdog, nullptr);
     }
 };
 
@@ -1124,7 +1128,6 @@ class SafetySubMenuGui : public MiscGui {
         this->listElement->addItem(new CompactCategoryHeader("Safety Settings"));
         addConfigToggle(HocClkConfigValue_UncappedClocks, nullptr);
         addConfigToggle(HocClkConfigValue_ThermalThrottle, nullptr);
-        addConfigToggle(HocClkConfigValue_Watchdog, nullptr);
 
 #if IS_MINIMAL == 0
         ValueThresholds throttleThresholds(70, 80);
