@@ -325,6 +325,8 @@ namespace ams::ldr::hoc::pcv::erista {
             newEmcList.push_back(newEmcList.back() + StepRate);
         }
 
+        newEmcList.resize(std::min(newEmcList.size() - 1, DvfsTableEntryLimit));
+
         if (newEmcList.back() != C.eristaEmcMaxClock) {
             newEmcList.push_back(static_cast<u32>(C.eristaEmcMaxClock));
         }
@@ -337,7 +339,6 @@ namespace ams::ldr::hoc::pcv::erista {
             newEmcList.erase(newEmcList.begin() + newEmcList.size() - 2);
         }
 
-        newEmcList.resize(std::min(newEmcList.size(), DvfsTableEntryLimit));
     }
 
     Result MemFreqMtcTable(u32 *ptr) {
