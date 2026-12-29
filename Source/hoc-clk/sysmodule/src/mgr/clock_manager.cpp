@@ -860,9 +860,16 @@ namespace mgr {
         bool shouldSkipClockSet = HandleSafetyFeatures(isBoost);
         HandleMiscFeatures();
 
+        /* Please end my fucking suffering with boost mode.                                                  */
+        /* It's possible, although rare boost can end in the middle of a tick, and that is_boost stays true. */
+        /* As a result, the profiles won't get updated.                                                      */
+        /* Boost mode is the single worst feature to ever exist, FUCK THIS.                                  */
+        static bool lastBoost = false;
+        bool boostChanged = isBoost != lastBoost;
+        lastBoost = isBoost;
+
         // GPU clock should always be the same unless PCV has overwriten our change, so reset it
-        if ((RefreshContext() || file::config::Refresh() || (board::GetRealHz(HocClkModule_GPU) != gContext.freqs[HocClkModule_GPU])) &&
-            !shouldSkipClockSet) {
+        if ((RefreshContext() || file::config::Refresh() || (board::GetRealHz(HocClkModule_GPU) != gContext.freqs[HocClkModule_GPU]) || boostChanged) && !shouldSkipClockSet) {
             SetClocks(isBoost);
         }
     }
