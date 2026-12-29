@@ -321,8 +321,14 @@ namespace ams::ldr::hoc::pcv::erista {
 
         /* High range. */
         constexpr u32 StepRate = 38400;
-        while (newEmcList.back() + StepRate < C.eristaEmcMaxClock) {
+        while (newEmcList.size() < DvfsTableEntryLimit - 1 &&
+               newEmcList.back() + StepRate < C.eristaEmcMaxClock) {
             newEmcList.push_back(newEmcList.back() + StepRate);
+        }
+
+        const u32 maxClk = static_cast<u32>(C.eristaEmcMaxClock);
+        if (newEmcList.back() != maxClk) {
+            newEmcList.push_back(maxClk);
         }
 
         if (newEmcList.back() != C.eristaEmcMaxClock) {
@@ -333,8 +339,9 @@ namespace ams::ldr::hoc::pcv::erista {
 
         /* A step of 19.2khz will cause hangs, crashes and other weirdness. */
         /* Why? ¯\_(ツ)_/¯ */
-        if (C.eristaEmcMaxClock - newEmcList[newEmcList.size() - 2] <= PllmToggleFrequency) {
-            newEmcList.erase(newEmcList.begin() + newEmcList.size() - 2);
+        if (newEmcList.size() >= 2 &&
+            maxClk - newEmcList[newEmcList.size() - 2] <= PllmToggleFrequency) {
+            newEmcList.erase(newEmcList.end() - 2);
         }
 
         newEmcList.resize(std::min(newEmcList.size(), DvfsTableEntryLimit));
