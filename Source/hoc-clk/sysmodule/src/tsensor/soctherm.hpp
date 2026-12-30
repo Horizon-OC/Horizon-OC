@@ -24,7 +24,7 @@
 
 #include <hocclk.h>
 #include <switch.h>
-
+#include <mutex>
 
 namespace tsensor {
 
@@ -49,5 +49,7 @@ namespace tsensor {
 
     void InitializeSoctherm();
     void ReadTSensors(TSensorTemps &temps);
+
+    void SetSocthermAllowed(bool allowed);
 
 }  // namespace tsensor

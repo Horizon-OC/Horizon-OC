@@ -46,6 +46,7 @@
 #include "board_load.hpp"
 #include "board_misc.hpp"
 #include "board_volt.hpp"
+#include "switch/services/psc.h"
 #include <ipc_server.h>
 #include <lockable_mutex.h>
 #include "../mapping/mem_map.hpp"
@@ -81,8 +82,6 @@ namespace board {
     Thread s_pscThread;
     bool s_pscExit = false;
 
-    std::atomic_bool s_isAwake = true;
-
     void PscThreadFunc(void *) {
         while (!s_pscExit) {
             Result rc = eventWait(&s_pscModule.event, 1'000'000'000ULL);
@@ -94,17 +93,15 @@ namespace board {
             u32 flags;
             rc = pscPmModuleGetRequest(&s_pscModule, &state, &flags);
             if (R_SUCCEEDED(rc)) {
+                tsensor::SetSocthermAllowed(state == PscPmState_Awake);
+
                 if (state == PscPmState_Awake) {
                     i2c::wdt::ResetWdtEnableState();
                     i2c::wdt::Pet();
-                    s_isAwake = true;
                 } else if (state == PscPmState_ReadySleep) {
                     i2c::wdt::Disarm();
-                    s_isAwake = false;
                 } else if (state == PscPmState_ReadyShutdown) {
                     i2c::wdt::Disarm();
-                    s_isAwake = false;
-
                 }
 
                 pscPmModuleAcknowledge(&s_pscModule, state);

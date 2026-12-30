@@ -338,7 +338,6 @@ namespace ams::ldr::hoc::pcv::erista {
         if (C.eristaEmcMaxClock - newEmcList[newEmcList.size() - 2] <= PllmToggleFrequency) {
             newEmcList.erase(newEmcList.begin() + newEmcList.size() - 2);
         }
-
     }
 
     Result MemFreqMtcTable(u32 *ptr) {
