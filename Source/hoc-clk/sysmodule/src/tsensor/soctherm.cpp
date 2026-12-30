@@ -21,6 +21,7 @@
  */
 
 #include <hocclk.h>
+#include <mutex>
 #include <switch.h>
 
 #include "../board/board.hpp"
@@ -28,6 +29,7 @@
 #include "../file/file_utils.hpp"
 #include "../mapping/mem_map.hpp"
 #include "soctherm.hpp"
+#include "switch/kernel/mutex.h"
 #include "tsensor_common.hpp"
 
 
@@ -412,110 +414,125 @@ namespace tsensor {
         u32 calib[SocthermTSensor_EnumMax] = {};
         u64 socthermVa, carVa, fuseVa;
         bool isMariko;
+
+
+        bool IsDisabledThroughSleep() {
+            return (ReadReg(carVa, CLK_RST_CONTROLLER_RST_DEVICES) & SWR_SOC_THERM_RST) || !(ReadReg(carVa, CLK_RST_CONTROLLER_CLK_OUT_ENB) & CLK_ENB_SOC_THERM);
+        }
+
+        bool IsSensorEnabled() {
+            return ReadReg(socthermVa, TSENSOR_TSENSOR_CLKEN);
+        }
+
+        void EnableSensor(const TSensor *sensor, u32 sensorIdx) {
+            u32 val = sensor->config->tall << SENSOR_CONFIG0_TALL_SHIFT;
+            WriteReg(socthermVa, sensor->base + SENSOR_CONFIG0, val);
+
+            val = (sensor->config->tsample - 1) << SENSOR_CONFIG1_TSAMPLE_SHIFT;
+            val |= sensor->config->tiddq_en << SENSOR_CONFIG1_TIDDQ_EN_SHIFT;
+            val |= sensor->config->ten_count << SENSOR_CONFIG1_TEN_COUNT_SHIFT;
+            val |= SENSOR_CONFIG1_TEMP_ENABLE;
+            WriteReg(socthermVa, sensor->base + SENSOR_CONFIG1, val);
+            WriteReg(socthermVa, sensor->base + SENSOR_CONFIG2, calib[sensorIdx]);
+        }
+
+        s32 TranslateTemp(u16 val) {
+            s32 t;
+
+            t = ((val & READBACK_VALUE_MASK) >> READBACK_VALUE_SHIFT) * 1000;
+            if (val & READBACK_ADD_HALF) {
+                t += 500;
+            }
+
+            if (val & READBACK_NEGATE) {
+                t *= -1;
+            }
+
+            return t;
+        }
+
+        void StartSensors() {
+            u32 pdiv, hotspot;
+
+            if (isMariko) {
+                for (u32 i = 0; i < std::size(marikoTSensors); ++i) {
+                    EnableSensor(&marikoTSensors[i], i);
+                }
+
+                pdiv = (ReadReg(socthermVa, SENSOR_PDIV) & PDIV_MASK_T210B0) | PDIV_RATE_T210B0;
+                hotspot = (ReadReg(socthermVa, SENSOR_HOTSPOT_OFF) & HOTSPOT_MASK_T210B0) | HOTSPOT_VAL;
+            } else {
+                for (u32 i = 0; i < std::size(eristaTSensors); ++i) {
+                    EnableSensor(&eristaTSensors[i], i);
+                }
+
+                pdiv = (ReadReg(socthermVa, SENSOR_PDIV) & PDIV_MASK_T210) | PDIV_RATE_T210;
+                hotspot = (ReadReg(socthermVa, SENSOR_HOTSPOT_OFF) & HOTSPOT_MASK_T210) | HOTSPOT_VAL;
+            }
+
+            WriteReg(socthermVa, SENSOR_PDIV, pdiv);
+            WriteReg(socthermVa, SENSOR_HOTSPOT_OFF, hotspot);
+            WriteReg(socthermVa, TSENSOR_TSENSOR_CLKEN, TSENSOR_TSENSOR_ENABLE);
+        }
+
+        void ReadTSensorsImpl(TSensorTemps &temps) {
+            if (IsDisabledThroughSleep()) {
+                return;
+            }
+
+            if (!IsSensorEnabled()) {
+                StartSensors();
+            }
+
+            /* Workaround for potential HW bug */
+            /* Refer to TRM 40.3.1.3 TSOSC Vmin limitations */
+            /* Vmins estimated. TODO: find the correct ones via community testing */
+
+            /* Get the CPU voltage*/
+            u32 cpuVoltage = board::GetVoltage(HocClkVoltage_CPU) / 1000;
+
+            /* Infered from stock voltage. We know that below stock is unreliable */
+            constexpr u32 kEristaTSOSCVmin = 825;
+            constexpr u32 kMarikoTSOSCVmin = 620;
+
+            /* Get the correct vmin for the hardware type currently used */
+            u32 TSOSCVmin = board::GetSocType() == HocClkSocType_Mariko ? kMarikoTSOSCVmin : kEristaTSOSCVmin;
+
+            /* Mark the sensor as invalid so HW can recalibrate it */
+            if(cpuVoltage >= TSOSCVmin) {
+                WriteReg(socthermVa, SENSOR_VALID, 1);
+            } else {
+                WriteReg(socthermVa, SENSOR_VALID, 0);
+            }
+
+            /* Wait for HW recalibration */
+            svcSleepThread(25'000);
+
+            temps.cpu = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP1) >> 16);
+            temps.gpu = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP1) & SENSOR_TEMP1_GPU_TEMP_MASK);
+            temps.pllx = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP2) & SENSOR_TEMP2_PLLX_TEMP_MASK);
+
+            if (board::GetSocType() == HocClkSocType_Erista) {
+                temps.mem = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP2) >> 16);
+            } else {
+                temps.mem = -1;
+            }
+        }
+
+        std::mutex soctherm_mutex;
+        bool can_use_soctherm = true;
     }  // namespace
 
-    bool IsDisabledThroughSleep() {
-        return (ReadReg(carVa, CLK_RST_CONTROLLER_RST_DEVICES) & SWR_SOC_THERM_RST) ||
-               !(ReadReg(carVa, CLK_RST_CONTROLLER_CLK_OUT_ENB) & CLK_ENB_SOC_THERM);
-    }
-
-    bool IsSensorEnabled() {
-        return ReadReg(socthermVa, TSENSOR_TSENSOR_CLKEN);
-    }
-
-    void EnableSensor(const TSensor *sensor, u32 sensorIdx) {
-        u32 val = sensor->config->tall << SENSOR_CONFIG0_TALL_SHIFT;
-        WriteReg(socthermVa, sensor->base + SENSOR_CONFIG0, val);
-
-        val = (sensor->config->tsample - 1) << SENSOR_CONFIG1_TSAMPLE_SHIFT;
-        val |= sensor->config->tiddq_en << SENSOR_CONFIG1_TIDDQ_EN_SHIFT;
-        val |= sensor->config->ten_count << SENSOR_CONFIG1_TEN_COUNT_SHIFT;
-        val |= SENSOR_CONFIG1_TEMP_ENABLE;
-        WriteReg(socthermVa, sensor->base + SENSOR_CONFIG1, val);
-        WriteReg(socthermVa, sensor->base + SENSOR_CONFIG2, calib[sensorIdx]);
-    }
-
-    s32 TranslateTemp(u16 val) {
-        s32 t;
-
-        t = ((val & READBACK_VALUE_MASK) >> READBACK_VALUE_SHIFT) * 1000;
-        if (val & READBACK_ADD_HALF) {
-            t += 500;
-        }
-
-        if (val & READBACK_NEGATE) {
-            t *= -1;
-        }
-
-        return t;
-    }
-
-    void StartSensors() {
-        u32 pdiv, hotspot;
-
-        if (isMariko) {
-            for (u32 i = 0; i < std::size(marikoTSensors); ++i) {
-                EnableSensor(&marikoTSensors[i], i);
-            }
-
-            pdiv = (ReadReg(socthermVa, SENSOR_PDIV) & PDIV_MASK_T210B0) | PDIV_RATE_T210B0;
-            hotspot = (ReadReg(socthermVa, SENSOR_HOTSPOT_OFF) & HOTSPOT_MASK_T210B0) | HOTSPOT_VAL;
-        } else {
-            for (u32 i = 0; i < std::size(eristaTSensors); ++i) {
-                EnableSensor(&eristaTSensors[i], i);
-            }
-
-            pdiv = (ReadReg(socthermVa, SENSOR_PDIV) & PDIV_MASK_T210) | PDIV_RATE_T210;
-            hotspot = (ReadReg(socthermVa, SENSOR_HOTSPOT_OFF) & HOTSPOT_MASK_T210) | HOTSPOT_VAL;
-        }
-
-        WriteReg(socthermVa, SENSOR_PDIV, pdiv);
-        WriteReg(socthermVa, SENSOR_HOTSPOT_OFF, hotspot);
-        WriteReg(socthermVa, TSENSOR_TSENSOR_CLKEN, TSENSOR_TSENSOR_ENABLE);
-    }
-
     void ReadTSensors(TSensorTemps &temps) {
-        if (IsDisabledThroughSleep()) {
-            return;
+        std::scoped_lock lock{soctherm_mutex};
+        if (can_use_soctherm) {
+            ReadTSensorsImpl(temps);
         }
+    }
 
-        if (!IsSensorEnabled()) {
-            StartSensors();
-        }  
-
-        /* Workaround for potential HW bug */
-        /* Refer to TRM 40.3.1.3 TSOSC Vmin limitations */
-        /* Vmins estimated. TODO: find the correct ones via community testing */
-
-        /* Get the CPU voltage*/
-        u32 cpuVoltage = board::GetVoltage(HocClkVoltage_CPU) / 1000;
-
-        /* Infered from stock voltage. We know that below stock is unreliable */
-        constexpr u32 kEristaTSOSCVmin = 825;
-        constexpr u32 kMarikoTSOSCVmin = 620;
-
-        /* Get the correct vmin for the hardware type currently used */
-        u32 TSOSCVmin = board::GetSocType() == HocClkSocType_Mariko ? kMarikoTSOSCVmin : kEristaTSOSCVmin;
-
-        /* Mark the sensor as invalid so HW can recalibrate it */
-        if(cpuVoltage >= TSOSCVmin) {
-            WriteReg(socthermVa, SENSOR_VALID, 1);
-        } else {
-            WriteReg(socthermVa, SENSOR_VALID, 0);
-        }
-
-        /* Wait for HW recalibration */
-        svcSleepThread(25'000);
-
-        temps.cpu = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP1) >> 16);
-        temps.gpu = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP1) & SENSOR_TEMP1_GPU_TEMP_MASK);
-        temps.pllx = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP2) & SENSOR_TEMP2_PLLX_TEMP_MASK);
-
-        if (board::GetSocType() == HocClkSocType_Erista) {
-            temps.mem = TranslateTemp(ReadReg(socthermVa, SENSOR_TEMP2) >> 16);
-        } else {
-            temps.mem = -1;
-        }
+    void SetSocthermAllowed(bool allowed) {
+        std::scoped_lock lock{soctherm_mutex};
+        can_use_soctherm = allowed;
     }
 
     void InitializeSoctherm() {
