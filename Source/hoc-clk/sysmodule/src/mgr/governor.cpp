@@ -15,6 +15,7 @@
  *
  */
 
+#include "../display/display_refresh_rate.hpp"
 #include "../hos/process_management.hpp"
 #include "governor.hpp"
 #include <hocclk/clock_manager.h>
@@ -81,6 +82,8 @@ namespace mgr {
         isCpuGovernorEnabled = newCpuGovernorState;
         isGpuGovernorEnabled = newGpuGovernorState;
         isVRREnabled = newVrrGovernorState;
+        if (!newVrrGovernorState)
+            display::SetHandheldLineRate(0);
 
         if (newCpuGovernorState == false && lastCpuGovernorState == true)
             board::ResetToStockCpu();
@@ -266,28 +269,34 @@ namespace mgr {
                                     file::config::GetAutoClockHz(HOCCLK_GLOBAL_PROFILE_TID, HocClkModule_Display, mgr::gContext.profile, false);
                         }
 
-                        u8 maxDisplay = targetHz ? (u8)targetHz : 60;
-                        u8 minDisplay = board::GetConsoleType() == HocClkConsoleType_Aula ? 45 : 40;
+                        u8 maxDisplay = targetHz ? (u8)std::min<u32>(targetHz, display::GetHandheldMaxRate()) : 60;
+                        u8 minDisplay = display::GetHandheldMinRate(maxDisplay);
+                        display::SetHandheldLineRate(maxDisplay);
+
+                        auto setRate = [](u32 hz) {
+                            board::SetHz(HocClkModule_Display, hz);
+                            mgr::gContext.freqs[HocClkModule_Display] = hz;
+                            mgr::gContext.realFreqs[HocClkModule_Display] = hz;
+                            mgr::gContext.stable.freqs[HocClkModule_Display] = hz;
+                            mgr::gContext.stable.realFreqs[HocClkModule_Display] = hz;
+                        };
 
                         if (maxDisplay != minDisplay) {
-                            if (fps >= minDisplay && fps <= maxDisplay) {
-                                board::SetHz(HocClkModule_Display, fps);
-                                mgr::gContext.freqs[HocClkModule_Display] = fps;
-                                mgr::gContext.realFreqs[HocClkModule_Display] = fps;
-                                mgr::gContext.stable.freqs[HocClkModule_Display] = fps;
-                                mgr::gContext.stable.realFreqs[HocClkModule_Display] = fps;
-                            } else {
-                                for (u32 i = 0; i < 10; i++) {
-                                    u32 compareHz = fps * i;
-                                    if (compareHz >= minDisplay && compareHz <= maxDisplay) {
-                                        board::SetHz(HocClkModule_Display, compareHz);
-                                        mgr::gContext.freqs[HocClkModule_Display] = compareHz;
-                                        mgr::gContext.realFreqs[HocClkModule_Display] = compareHz;
-                                        mgr::gContext.stable.freqs[HocClkModule_Display] = compareHz;
-                                        mgr::gContext.stable.realFreqs[HocClkModule_Display] = compareHz;
-                                        break;
-                                    }
+                            /* Lowest multiple of the FPS that the display can do. */
+                            u32 newHz = 0;
+                            for (u32 i = 1; i < 10; i++) {
+                                u32 compareHz = fps * i;
+                                if (compareHz >= minDisplay && compareHz <= maxDisplay) {
+                                    newHz = compareHz;
+                                    break;
                                 }
+                            }
+
+                            if (newHz) {
+                                setRate(newHz);
+                            } else if (minDisplay > 60) {
+                                /* Nothing fits in the small range of the OLED's high refresh rate mode (e.g. 50 FPS). */
+                                setRate(maxDisplay);
                             }
 
                             if (++vrrTick > 50) {
@@ -295,6 +304,8 @@ namespace mgr {
                                 board::SetHz(HocClkModule_Display, maxDisplay);
                                 svcSleepThread(50'000'000);
                             }
+                        } else {
+                            setRate(maxDisplay);
                         }
                     }
                 }

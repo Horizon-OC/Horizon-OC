@@ -51,6 +51,7 @@ typedef enum {
 
     HocClkConfigValue_OverwriteRefreshRate,
     HocClkConfigValue_MaxDisplayClockH,
+    HocClkConfigValue_DisplayLineBreakPoint,
 
     HocClkConfigValue_GPUDVFSMode,
     HocClkConfigValue_GPUDVFSOffset,
@@ -290,6 +291,9 @@ static inline const char* hocclkFormatConfigValue(HocClkConfigValue val, bool pr
 
         case HocClkConfigValue_MaxDisplayClockH:
             return pretty ? "Max Display Clock (Handheld)" : "drr_max_clock";
+
+        case HocClkConfigValue_DisplayLineBreakPoint:
+            return pretty ? "Display Freq Break" : "drr_line_break_point";
 
         case HocClkConfigValue_GPUDVFSMode:
             return pretty ? "GPU DVFS Mode" : "dvfs_mode";
@@ -629,6 +633,8 @@ static inline uint64_t hocclkDefaultConfigValue(HocClkConfigValue val)
             return 900ULL; // max freq at 90% load
         case HocClkConfigValue_MaxDisplayClockH:
             return 60ULL;
+        case HocClkConfigValue_DisplayLineBreakPoint:
+            return 71ULL;
         case HocClkConfigValue_AulaDisplayColorPreset:
             return AulaDisplayColorMode_DoNotOverride;
         default:
@@ -824,6 +830,9 @@ static inline uint64_t hocclkValidConfigValue(HocClkConfigValue val, uint64_t in
 
         case HocClkConfigValue_GovernorDownHoldTicks:
             return (input <= 100);
+
+        case HocClkConfigValue_DisplayLineBreakPoint:
+            return ((input >= 60) && (input <= 75));
 
         case HocClkConfigValue_GovernorStepUtil:
             return ((input >= 100) && (input <= 1500));

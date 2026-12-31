@@ -15,11 +15,16 @@
  *
  */
 
+#include <algorithm>
 #include <math.h>
 #include <stdarg.h>
+#include <stdlib.h>
+#include <lockable_mutex.h>
+#include <mutex>
 #include <string.h>
 #include <switch.h>
 
+#include "../file/file_utils.hpp"
 #include "display_refresh_rate.hpp"
 
 namespace display {
@@ -29,12 +34,16 @@ namespace display {
 #define NVDISP_VALIDATE_MODE2 0xC03C021D
 #define NVDISP_GET_MODE_DB2 0xEF20021E
 #define NVDISP_GET_PANEL_DATA 0xC01C0226
+#define NVDISP_PANEL_GET_VENDOR_ID 0xC003021A
 
 #define MAX_REFRESH_RATE 72
 
     static DisplayRefreshConfig g_config = { 0 };
     static bool g_initialized = false;
 
+    static LockableMutex g_mutex;
+    static bool g_suspended = false;
+    
     static uint8_t g_dockedHighestRefreshRate = 60;
     static uint8_t g_dockedLinkRate = 10;
     static bool g_wasRetroSuperTurnedOff = false;
@@ -119,6 +128,41 @@ namespace display {
 
     static const MinMaxRefreshRate g_handheldModeRefreshRate = { 40, 80 };
 
+    #define HANDHELD_LINE_SHORT_MAX_HZ 90
+    #define HANDHELD_LINE_NO_PATCH_MAX_HZ 75
+    #define HANDHELD_LINE_NO_PATCH_MAX_HZ_AULA 64
+
+    #define PANEL_VENDOR_JDI 0x10           // LPM062M326A and LAM062M109A
+
+    #define DSI_INIT_SEQ_DATA_3 0x1E        // Unused by HOS
+    #define SHORT_LINE_RESULT_OK 1          // 0 hook missing, 2 read failed, 3 unexpected panel timings, 4 write failed.
+
+    #define HANDHELD_V_TOTAL 1300
+    #define AULA_RATE_STEP 5
+
+    #define CLK_RST_DEVICES_H 0x8
+    #define CLK_OUT_ENB_H 0x14
+    #define CLK_H_DSI (1u << 16)
+
+    typedef struct {
+        uint32_t hSyncWidth;
+        uint32_t hFrontPorch;
+        uint32_t hBackPorch;
+        uint32_t hTotal;
+    } HandheldLine;
+
+    static const HandheldLine g_handheldLineStock = { 72, 136, 72, 1000 };
+    static const HandheldLine g_handheldLineShort = { 8, 36, 24, 788 };
+    static const HandheldLine g_handheldLineAula = { 68, 136, 76, 1000 };
+
+    static bool g_handheldLineFast = false;  // Short line, or the Aula one.
+    static uint32_t g_handheldHTotal = 1000;
+    static bool g_handheldLineKnown = false;
+    static uint32_t g_handheldLineRate = 0;
+    static uint32_t g_handheldLineBreakPoint = 71;  // Above this, the short line is used.
+    static bool g_shortLineUnavailable = false;
+    static bool g_panelKnown = false;
+
     static uint8_t _getDockedRefreshRateIterator(uint32_t refreshRate) {
         for (size_t i = 0; i < sizeof(g_dockedRefreshRates) / sizeof(g_dockedRefreshRates[0]); i++) {
             if (g_dockedRefreshRates[i] == refreshRate)
@@ -164,6 +208,276 @@ namespace display {
         dsi[DSI_VIDEO_MODE_CONTROL] = false;
         svcSleepThread(20000000);
     }
+    void SetHandheldLineRate(uint32_t maxRate) {
+        g_handheldLineRate = maxRate;
+    }
+
+    void SetHandheldLineBreakPoint(uint32_t rate) {
+        g_handheldLineBreakPoint = rate;
+    }
+
+    static const HandheldLine *_getFastLine() {
+        return g_config.isAula ? &g_handheldLineAula : &g_handheldLineShort;
+    }
+
+    static uint32_t _getNoPatchMaxRate() {
+        return g_config.isAula ? HANDHELD_LINE_NO_PATCH_MAX_HZ_AULA : HANDHELD_LINE_NO_PATCH_MAX_HZ;
+    }
+
+    static bool _isHandheldLine(const NvdcMode2 *mode, const HandheldLine *line) {
+        return mode->hActive == 720 && mode->vActive == 1280 && mode->hSyncWidth == line->hSyncWidth &&
+               mode->hFrontPorch == line->hFrontPorch && mode->hBackPorch == line->hBackPorch;
+    }
+
+    static void _detectPanel() {
+        if (g_panelKnown || g_config.isAula)
+            return;
+
+        uint32_t fd = 0;
+        if (nvOpen(&fd, "/dev/nvdisp-disp0"))
+            return;
+
+        struct {
+            uint8_t vendor;
+            uint8_t model;
+            uint8_t board;
+        } id = { 0 };
+
+        if (nvIoctl(fd, NVDISP_PANEL_GET_VENDOR_ID, &id) == 0 && id.vendor) {
+            g_panelKnown = true;
+            if (id.vendor == PANEL_VENDOR_JDI)
+                g_shortLineUnavailable = true;
+
+            file::utils::LogLine("[display] Panel ID: %02X %02X %02X, short line %s", id.vendor, id.model, id.board,
+                                 g_shortLineUnavailable ? "disabled" : "allowed");
+        }
+        nvClose(fd);
+    }
+
+    static void _updateHandheldLine() {
+        if (g_config.isRetroSUPER || (g_handheldLineKnown && !g_handheldLineFast))
+            return;
+
+        uint32_t fd = 0;
+        if (nvOpen(&fd, "/dev/nvdisp-disp0"))
+            return;
+
+        NvdcMode2 mode = { 0 };
+        if (nvIoctl(fd, NVDISP_GET_MODE2, &mode) == 0 && mode.hActive == 720) {
+            g_handheldLineFast = _isHandheldLine(&mode, _getFastLine());
+            g_handheldHTotal = g_handheldLineFast ? _getFastLine()->hTotal : g_handheldLineStock.hTotal;
+            g_handheldLineKnown = true;
+        }
+        nvClose(fd);
+    }
+
+    static bool _isDsiPowered() {
+        uint32_t enb = *(volatile uint32_t *)(g_config.clkVirtAddr + CLK_OUT_ENB_H);
+        uint32_t rst = *(volatile uint32_t *)(g_config.clkVirtAddr + CLK_RST_DEVICES_H);
+        return (enb & CLK_H_DSI) && !(rst & CLK_H_DSI);
+    }
+
+    static void _writeHandheldPLLD(uint32_t refreshRate) {
+        PLLD_BASE base = { 0 };
+        PLLD_MISC misc = { 0 };
+        memcpy(&base, (void *)(g_config.clkVirtAddr + 0xD0), 4);
+        memcpy(&misc, (void *)(g_config.clkVirtAddr + 0xDC), 4);
+
+        uint32_t clockRate = (refreshRate * g_handheldHTotal) / g_handheldLineStock.hTotal;
+
+        uint8_t base_refreshRate = clockRate - (clockRate % 5);
+        base.PLLD_DIVN = (4 * base_refreshRate) / 10;
+        base.PLLD_DIVM = 1;
+
+        uint64_t expected_pixel_clock = (DSI_CLOCK_HZ * refreshRate * g_handheldHTotal) / (60 * g_handheldLineStock.hTotal);
+
+        // Nearest divider, like HOS does it. This keeps SDM small.
+        if (g_config.isAula && g_handheldLineFast)
+            base.PLLD_DIVN = ((8 * base.PLLD_DIVM * expected_pixel_clock) / 9375) / 8192;
+
+        // 32 is what PLLD is set to while docked, it's used to detect that. SDM makes up for the difference.
+        if (base.PLLD_DIVN == 32)
+            base.PLLD_DIVN = 33;
+
+        misc.PLLD_SDM_DIN = ((8 * base.PLLD_DIVM * expected_pixel_clock) / 9375) - (4096 * ((2 * base.PLLD_DIVN) + 1));
+
+        memcpy((void *)(g_config.clkVirtAddr + 0xD0), &base, 4);
+        memcpy((void *)(g_config.clkVirtAddr + 0xDC), &misc, 4);
+    }
+
+    static uint32_t _getHandheldRateFromClock(uint32_t pixelClock) {
+        if (g_handheldHTotal == g_handheldLineStock.hTotal)
+            return pixelClock / (DSI_CLOCK_HZ / 60);
+
+        uint64_t divider = (DSI_CLOCK_HZ / 60) * g_handheldHTotal / g_handheldLineStock.hTotal;
+        return (pixelClock + divider / 2) / divider;
+    }
+
+    static bool _waitForBacklight(LblBacklightSwitchStatus expected) {
+        for (int i = 0; i < 25; i++) {
+            LblBacklightSwitchStatus status;
+            if (R_SUCCEEDED(lblGetBacklightSwitchStatus(&status)) && status == expected)
+                return true;
+            svcSleepThread(20000000);
+        }
+        return false;
+    }
+
+    static void _oledBacklightOn() {
+        if (R_FAILED(lblSwitchBacklightOn(0)) || !_waitForBacklight(LblBacklightSwitchStatus_Enabled))
+            file::utils::LogLine("[display] Failed to turn the backlight on");
+        lblExit();
+    }
+
+    // The OLED brightness is set in the panel, so it's lost once the panel is turned off and on.
+    // Do the same as sleep mode: switch it off before, HOS sends the brightness again once it's switched on.
+    static bool _oledBacklightOff() {
+        if (R_FAILED(lblInitialize()))
+            return false;
+
+        // Don't turn on later what something else has turned off
+        LblBacklightSwitchStatus status;
+        if (R_FAILED(lblGetBacklightSwitchStatus(&status)) || status != LblBacklightSwitchStatus_Enabled) {
+            lblExit();
+            return false;
+        }
+
+        if (R_FAILED(lblSwitchBacklightOff(0)) || !_waitForBacklight(LblBacklightSwitchStatus_Disabled)) {
+            _oledBacklightOn();
+            return false;
+        }
+        return true;
+    }
+
+    // HOS sets PLLD from the mode, also after sleep mode. Near 80 Hz it would use the divider that means docked.
+    static uint32_t _getAulaPixelClock(const HandheldLine *line, uint32_t refreshRate) {
+        if (refreshRate >= 79 && refreshRate <= 81)
+            refreshRate = 78;
+        return line->hTotal * HANDHELD_V_TOTAL * refreshRate / 1000;
+    }
+
+    static bool _applyHandheldLine(uint32_t fd, NvdcMode2 *mode, const HandheldLine *line, uint32_t refreshRate) {
+        // The Aula panel needs the video to start at the refresh rate it was set up for.
+        if (g_config.isAula)
+            mode->pclkKHz = _getAulaPixelClock(line, refreshRate);
+
+        mode->hSyncWidth = line->hSyncWidth;
+        mode->hFrontPorch = line->hFrontPorch;
+        mode->hBackPorch = line->hBackPorch;
+
+        // This turns the panel off and on.
+        if (nvIoctl(fd, NVDISP_SET_MODE2, mode) != 0)
+            return false;
+
+        NvdcMode2 current = { 0 };
+        return nvIoctl(fd, NVDISP_GET_MODE2, &current) == 0 && _isHandheldLine(&current, line);
+    }
+
+    static bool _setHandheldLine(bool useShort, uint32_t refreshRate, bool keepBacklight = false) {
+        const HandheldLine *line = useShort ? _getFastLine() : &g_handheldLineStock;
+        const HandheldLine *previous = useShort ? &g_handheldLineStock : _getFastLine();
+
+        if (!g_config.dsiVirtAddr)
+            return false;
+
+        uint32_t fd = 0;
+        if (nvOpen(&fd, "/dev/nvdisp-disp0"))
+            return false;
+
+        NvdcMode2 mode = { 0 };
+        if (nvIoctl(fd, NVDISP_GET_MODE2, &mode) != 0 || !_isHandheldLine(&mode, previous) || !_isDsiPowered()) {
+            nvClose(fd);
+            return false;
+        }
+
+        // Tried again the next time
+        bool switchBacklight = g_config.isAula && !keepBacklight;
+        if (switchBacklight && !_oledBacklightOff()) {
+            nvClose(fd);
+            return false;
+        }
+
+        g_handheldLineFast = false;
+        g_handheldHTotal = g_handheldLineStock.hTotal;
+        _writeHandheldPLLD(60);
+
+        volatile uint32_t *dsi = (volatile uint32_t *)g_config.dsiVirtAddr;
+        if (useShort)
+            dsi[DSI_INIT_SEQ_DATA_3] = 0;
+
+        bool res = _applyHandheldLine(fd, &mode, line, useShort ? refreshRate : 60);
+
+        if (useShort) {
+            uint32_t report = (res && _isDsiPowered()) ? dsi[DSI_INIT_SEQ_DATA_3] : 0;
+            if (report != SHORT_LINE_RESULT_OK) {
+                file::utils::LogLine("[display] Short line not available (set: %d, report: %u), staying at %d Hz max", res, report,
+                                     _getNoPatchMaxRate());
+                g_shortLineUnavailable = true;
+                res = false;
+                if (!_applyHandheldLine(fd, &mode, &g_handheldLineStock, 60))
+                    file::utils::LogLine("[display] Failed to restore the stock line");
+            }
+        }
+        nvClose(fd);
+
+        if (switchBacklight)
+            _oledBacklightOn();
+
+        g_handheldLineKnown = false;
+        _updateHandheldLine();
+        return res;
+    }
+
+    static void _checkShortLineReport() {
+        if (g_shortLineUnavailable || !g_config.dsiVirtAddr || !_isDsiPowered())
+            return;
+
+        uint32_t err = ((volatile uint32_t *)g_config.dsiVirtAddr)[DSI_INIT_SEQ_DATA_3];
+        if (err > SHORT_LINE_RESULT_OK) {
+            file::utils::LogLine("[display] Short line failed (err: %u), staying at %d Hz max", err, _getNoPatchMaxRate());
+            g_shortLineUnavailable = true;
+        }
+    }
+
+    uint32_t GetHandheldMaxRate() {
+        return g_shortLineUnavailable ? _getNoPatchMaxRate() : HANDHELD_LINE_SHORT_MAX_HZ;
+    }
+
+    // Lowest rate for VRR. The Aula panel flickers and changes colors when it's too slow for its high refresh rate timings.
+    uint32_t GetHandheldMinRate(uint32_t maxRate) {
+        if (!g_config.isAula)
+            return 40;
+        return maxRate > HANDHELD_LINE_NO_PATCH_MAX_HZ_AULA ? HANDHELD_LINE_NO_PATCH_MAX_HZ_AULA + 1 : 45;
+    }
+
+    static uint32_t _prepareHandheldLine(uint32_t refreshRate) {
+        _detectPanel();
+        _updateHandheldLine();
+
+        bool isShort = g_handheldLineFast;
+        if (isShort)
+            _checkShortLineReport();
+
+        // The Aula panel is out of spec above 64 Hz without the new timings, so it's not adjustable there.
+        uint32_t breakPoint = g_config.isAula ? HANDHELD_LINE_NO_PATCH_MAX_HZ_AULA : g_handheldLineBreakPoint;
+        uint32_t lineRate = g_handheldLineRate ? g_handheldLineRate : refreshRate;
+        bool wantShort = !g_shortLineUnavailable && lineRate > breakPoint;
+
+        if (g_handheldLineKnown && isShort != wantShort) {
+            _setHandheldLine(wantShort, lineRate);
+            isShort = g_handheldLineFast;
+        }
+
+        if ((!isShort || g_shortLineUnavailable) && refreshRate > _getNoPatchMaxRate())
+            return _getNoPatchMaxRate();
+
+        // Never go below what the panel can do with these timings, e.g. when VRR goes back to 60 Hz.
+        if (g_config.isAula && isShort && refreshRate <= HANDHELD_LINE_NO_PATCH_MAX_HZ_AULA)
+            return std::max<uint32_t>(lineRate, HANDHELD_LINE_NO_PATCH_MAX_HZ_AULA + 1);
+
+        return refreshRate;
+    }
+
     void SetDockedState(bool isDocked) {
         g_config.isDocked = isDocked;
     }
@@ -174,6 +488,7 @@ namespace display {
 
         g_config = *config;
         g_initialized = true;
+        _detectPanel();
         return true;
     }
 
@@ -294,7 +609,8 @@ namespace display {
     }
 
     static bool _setPLLDHandheldRefreshRate(uint32_t new_refreshRate) {
-        if (!g_config.clkVirtAddr)
+        // The screen can still be off when everything else is awake.
+        if (!g_config.clkVirtAddr || !_isDsiPowered())
             return false;
 
         uint32_t fd = 0;
@@ -331,8 +647,9 @@ namespace display {
         if (value == 0 || value == 80)
             return false;
 
-        if (new_refreshRate > g_handheldModeRefreshRate.max) {
-            new_refreshRate = g_handheldModeRefreshRate.max;
+        uint32_t maxRefreshRate = GetHandheldMaxRate();
+        if (new_refreshRate > maxRefreshRate) {
+            new_refreshRate = maxRefreshRate;
         } else if (new_refreshRate < g_handheldModeRefreshRate.min) {
             bool skip = false;
             for (size_t i = 2; i <= 4; i++) {
@@ -355,22 +672,26 @@ namespace display {
                 new_refreshRate = 60;
         }
 
+        new_refreshRate = _prepareHandheldLine(new_refreshRate);
+
+        memcpy(&base, (void *)(g_config.clkVirtAddr + 0xD0), 4);
+        memcpy(&misc, (void *)(g_config.clkVirtAddr + 0xDC), 4);
+
         uint32_t pixelClock = (9375 * ((4096 * ((2 * base.PLLD_DIVN) + 1)) + misc.PLLD_SDM_DIN)) / (8 * base.PLLD_DIVM);
-        uint16_t refreshRateNow = pixelClock / (DSI_CLOCK_HZ / 60);
+        uint16_t refreshRateNow = _getHandheldRateFromClock(pixelClock);
 
         if (refreshRateNow == new_refreshRate) {
             return true;
         }
 
-        uint8_t base_refreshRate = new_refreshRate - (new_refreshRate % 5);
-        base.PLLD_DIVN = (4 * base_refreshRate) / 10;
-        base.PLLD_DIVM = 1;
+        // The Aula panel gets there in small steps.
+        while (g_config.isAula && g_handheldLineFast && abs((int)new_refreshRate - refreshRateNow) > AULA_RATE_STEP) {
+            refreshRateNow += new_refreshRate > refreshRateNow ? AULA_RATE_STEP : -AULA_RATE_STEP;
+            _writeHandheldPLLD(refreshRateNow);
+            svcSleepThread(20000000);
+        }
 
-        uint64_t expected_pixel_clock = (DSI_CLOCK_HZ * new_refreshRate) / 60;
-        misc.PLLD_SDM_DIN = ((8 * base.PLLD_DIVM * expected_pixel_clock) / 9375) - (4096 * ((2 * base.PLLD_DIVN) + 1));
-
-        memcpy((void *)(g_config.clkVirtAddr + 0xD0), &base, 4);
-        memcpy((void *)(g_config.clkVirtAddr + 0xDC), &misc, 4);
+        _writeHandheldPLLD(new_refreshRate);
         return true;
     }
 
@@ -574,8 +895,35 @@ namespace display {
         return true;
     }
 
+    bool IsPanelReady() {
+        return g_initialized && !g_suspended && g_config.clkVirtAddr && _isDsiPowered();
+    }
+
+    void Suspend() {
+        std::scoped_lock lock{ g_mutex };
+        if (!g_initialized || g_suspended)
+            return;
+
+        g_suspended = true;
+        if (g_config.isRetroSUPER || !g_config.clkVirtAddr || !_isDsiPowered())
+            return;
+
+        g_handheldLineKnown = false;
+        _updateHandheldLine();
+        // HOS handles the backlight here
+        if (g_handheldLineFast && !_setHandheldLine(false, 60, true))
+            file::utils::LogLine("[display] Failed to restore the stock line before sleep");
+    }
+
+    void Resume() {
+        std::scoped_lock lock{ g_mutex };
+        g_suspended = false;
+        g_handheldLineKnown = false;
+    }
+
     bool SetRate(uint32_t new_refreshRate) {
-        if (!new_refreshRate || !g_initialized)
+        std::scoped_lock lock{ g_mutex };
+        if (!new_refreshRate || !g_initialized || g_suspended)
             return false;
 
         uint32_t fd = 0;
@@ -627,6 +975,12 @@ namespace display {
             return false;
         static uint32_t value = 60;
 
+        std::scoped_lock lock{ g_mutex };
+        if (g_suspended) {
+            *out_refreshRate = value;
+            return true;
+        }
+
         if (g_config.isRetroSUPER && !g_config.isDocked) {
             uint32_t fd = 0;
             PLLD_BASE temp = { 0 };
@@ -666,6 +1020,7 @@ namespace display {
                     return false;
 
                 g_config.isDocked = true;
+                g_handheldLineKnown = false;
 
                 if (!g_canChangeRefreshRateDocked) {
                     uint32_t fd = 0;
@@ -735,7 +1090,8 @@ namespace display {
                 g_canChangeRefreshRateDocked = false;
 
                 uint32_t pixelClock = (9375ULL * ((4096 * ((2 * temp.PLLD_DIVN) + 1)) + misc.PLLD_SDM_DIN)) / (8 * temp.PLLD_DIVM);
-                value = pixelClock / (DSI_CLOCK_HZ / 60);
+                _updateHandheldLine();
+                value = _getHandheldRateFromClock(pixelClock);
             } else {
                 return false;
             }

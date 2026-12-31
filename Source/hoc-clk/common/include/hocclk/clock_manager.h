@@ -85,8 +85,12 @@ typedef struct {
     bool isFirstLoad;
     
     bool isWdtEnabled;
+
+    // Highest refresh rate the handheld display can do. Not the user setting
+    u8 maxHandheldDisplayRate;
+
     // Reserved for future use
-    u8 reserved[0x358];
+    u8 reserved[0x35B];
 } HocClkContext;
 
 typedef struct

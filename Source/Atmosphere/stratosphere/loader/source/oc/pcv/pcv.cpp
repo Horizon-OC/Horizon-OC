@@ -183,7 +183,7 @@ namespace ams::ldr::hoc::pcv {
     void Patch(uintptr_t mapped_nso, size_t nso_size, uintptr_t cave, size_t cave_size, uintptr_t nso_address, uintptr_t data_arena) {
         SafetyCheck();
 
-        Hooks().Initialize(mapped_nso, nso_address, cave, cave_size, data_arena);
+        Hooks().Initialize(HOOK_PAYLOAD_SECTION(hoc_hookpayload), mapped_nso, nso_address, cave, cave_size, data_arena, PcvDataArenaSize);
 
         g_pcv_cave      = cave;
         g_pcv_cave_size = cave_size;

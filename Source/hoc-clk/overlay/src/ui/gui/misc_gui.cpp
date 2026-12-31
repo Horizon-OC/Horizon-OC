@@ -1097,8 +1097,12 @@ class DisplaySubMenuGui : public MiscGui {
         warningText->setBoundaries(0, 0, tsl::cfg::FramebufferWidth, 110);
         this->listElement->addItem(warningText);
         ValueThresholds displayThresholds(60, 65);
-        addConfigButton(HocClkConfigValue_MaxDisplayClockH, "Max Handheld Display Hz", ValueRange(60, IsAula() ? 65 : 75, 1, " Hz", 1),
+        addConfigButton(HocClkConfigValue_MaxDisplayClockH, "Max Handheld Display Hz", ValueRange(60, limitHandheldRate(90), 1, " Hz", 1),
                         "Display Clock", &displayThresholds, {}, {}, false);
+        if (!IsAula()) {
+            addConfigButton(HocClkConfigValue_DisplayLineBreakPoint, "Display Freq Break", ValueRange(60, 75, 1, " Hz", 1),
+                            "Display Freq Break", &thresholdsDisabled, {}, {}, false);
+        }
     }
 };
 

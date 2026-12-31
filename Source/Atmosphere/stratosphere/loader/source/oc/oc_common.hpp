@@ -99,6 +99,8 @@ namespace ams::ldr {
     R_DEFINE_ERROR_RESULT(InvalidVoltCode,              1036);
     R_DEFINE_ERROR_RESULT(InvalidVoltLutIndex,          1037);
     R_DEFINE_ERROR_RESULT(InvalidHookCave,              1038);
+    R_DEFINE_ERROR_RESULT(InvalidNvsrvPanelPattern,     1039);
+    R_DEFINE_ERROR_RESULT(NvsrvCaveUnavailable,         1040);
 }
 
 namespace ams::ldr::hoc {

@@ -107,6 +107,7 @@ namespace display {
         uint64_t dsiVirtAddr;
         bool isDocked;
         bool isLite;
+        bool isAula;
         bool isRetroSUPER;
         bool isPossiblySpoofedRetro;
         bool dontForce60InDocked;
@@ -118,7 +119,14 @@ namespace display {
     } DisplayRefreshConfig;
     bool Initialize(const DisplayRefreshConfig *config);
     void SetDockedState(bool isDocked);
+    void SetHandheldLineRate(uint32_t maxRate);
+    void SetHandheldLineBreakPoint(uint32_t rate);
+    uint32_t GetHandheldMaxRate(void);
+    uint32_t GetHandheldMinRate(uint32_t maxRate);
     bool SetRate(uint32_t new_refreshRate);
+    void Suspend(void);
+    void Resume(void);
+    bool IsPanelReady(void);
     bool GetRate(uint32_t *out_refreshRate, bool internal);
     uint8_t GetDockedHighestAllowed(void);
     void CorrectOledGamma(uint32_t refresh_rate);

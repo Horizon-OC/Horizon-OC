@@ -585,6 +585,9 @@ namespace mgr {
 
             if (module == HocClkModule_Display && file::config::GetConfigValue(HocClkConfigValue_OverwriteRefreshRate) && !noDisp) {
                 if (targetHz) {
+                    if (gContext.profile != HocClkProfile_Docked)
+                        targetHz = std::min<u32>(targetHz, display::GetHandheldMaxRate());
+
                     board::SetHz(HocClkModule_Display, targetHz);
                     gContext.freqs[HocClkModule_Display] = targetHz;
                     gContext.realFreqs[HocClkModule_Display] = targetHz;
@@ -658,6 +661,11 @@ namespace mgr {
         HocClkProfile profile = board::GetProfile();
         if (profile != gContext.profile) {
             file::utils::LogLine("[mgr] Profile change: %s", board::GetProfileName(profile, true));
+
+            // A display override is only meant for the screen it was set on (e.g. 120 Hz of a TV would become 90 Hz on the LCD).
+            if ((profile == HocClkProfile_Docked) != (gContext.profile == HocClkProfile_Docked))
+                file::config::SetOverrideHz(HocClkModule_Display, 0);
+
             gContext.profile = profile;
             hasChanged = true;
         }
@@ -785,6 +793,8 @@ namespace mgr {
 
         if (board::GetConsoleType() != HocClkConsoleType_Hoag)
             board::SetDisplayRefreshDockedState(gContext.profile == HocClkProfile_Docked);
+
+        gContext.maxHandheldDisplayRate = display::GetHandheldMaxRate();
 
         if (gContext.isSaltyNXInstalled)
             gContext.fps = hos::GetSaltyNXFPS();

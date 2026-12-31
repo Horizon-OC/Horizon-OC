@@ -51,7 +51,7 @@ namespace ams::ldr::hoc::pcv {
     }
 
     inline bool CaveFlagRunPatternFn(u32 *ptr) {
-        if (Hooks().CaveFree() >= HookContext::RequiredCaveSize()) {
+        if (Hooks().CaveFree() >= Hooks().RequiredCaveSize()) {
             return false;
         }
         /* In case we don't have enough cave memory, we need to commit this warcrime. */

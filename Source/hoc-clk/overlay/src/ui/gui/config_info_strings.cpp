@@ -142,6 +142,14 @@ std::vector<std::string> ConfigInfoStrings(HocClkConfigValue val, bool isMariko,
                 "Default: 60 Hz"
             };
 
+        case HocClkConfigValue_DisplayLineBreakPoint:
+            return {
+                "Refresh rate where the display switches from the LF to the HF bracket. HF allows up to 90 Hz.",
+                "Crossing it turns the display off and on for a moment.",
+                "Change it if your display has issues near the break.",
+                "Default: 71 Hz"
+            };
+
         case HocClkConfigValue_UncappedClocks:
             if(isMariko) {
                 return {

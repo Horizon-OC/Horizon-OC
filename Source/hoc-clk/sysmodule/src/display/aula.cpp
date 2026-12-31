@@ -17,6 +17,7 @@
  *
  */
 
+#include "display_refresh_rate.hpp"
 #include "aula.hpp"
 #include "common.hpp"
 
@@ -35,7 +36,7 @@ namespace display {
     }
 
     void SetDisplayColorMode(AulaColorMode mode) {
-        if (mode == AulaDisplayColorMode_DoNotOverride)
+        if (mode == AulaDisplayColorMode_DoNotOverride || !IsPanelReady())
             return;
         // send display command to change color mode.
         _display_dsi_send_cmd(MIPI_DSI_DCS_SHORT_WRITE_PARAM, MIPI_DCS_PRIV_SM_SET_COLOR_MODE | (mode << 8), 0);

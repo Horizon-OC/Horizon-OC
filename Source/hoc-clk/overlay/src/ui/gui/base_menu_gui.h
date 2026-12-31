@@ -73,6 +73,12 @@ class BaseMenuGui : public BaseGui {
     bool IsErista() {
         return !IsMariko();
     }
+    // Limits a handheld refresh rate to what the display can do.
+    u32 limitHandheldRate(u32 rate) const {
+        const u32 displayMax = this->context ? this->context->maxHandheldDisplayRate : 0;
+        return (displayMax && displayMax < rate) ? displayMax : rate;
+    }
+
     BaseMenuGui();
     ~BaseMenuGui();
     void preDraw(tsl::gfx::Renderer *renderer) override;

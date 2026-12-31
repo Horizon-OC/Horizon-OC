@@ -61,7 +61,7 @@ namespace ams::ldr::hoc::pcv {
     }
 
     Result CaveInstall() {
-        if (Hooks().CaveFree() >= HookContext::RequiredCaveSize()) {
+        if (Hooks().CaveFree() >= Hooks().RequiredCaveSize()) {
             R_SUCCEED();
         }
 
@@ -69,7 +69,7 @@ namespace ams::ldr::hoc::pcv {
 
         const uintptr_t start = util::AlignUp(reinterpret_cast<uintptr_t>(caveCache.site + 1), sizeof(u64));
         const uintptr_t end   = reinterpret_cast<uintptr_t>(caveCache.end);
-        R_UNLESS(start < end && end - start >= HookContext::RequiredCaveSize(), ldr::ResultHookPayloadTooLarge());
+        R_UNLESS(start < end && end - start >= Hooks().RequiredCaveSize(), ldr::ResultHookPayloadTooLarge());
 
         /* Insert a break in case this function gets called for whatever reason. */
         *caveCache.site = _asm::BrkIns;

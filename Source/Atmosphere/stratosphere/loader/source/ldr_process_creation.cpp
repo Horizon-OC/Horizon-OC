@@ -122,9 +122,10 @@ namespace ams::ldr {
         /* Global NSO header cache. */
         NsoHeader g_nso_headers[Nso_Count];
 
-        /* Pcv/Ptm check cache */
+        /* Pcv/Ptm/NvServices check cache */
         bool g_is_pcv;
         bool g_is_ptm;
+        bool g_is_nvsrv;
 
         /* Global Zstd decompression context. */
         alignas(8) u8 g_zstd_dctx_workspace[util::DecompressZstdWithBicWorkBufferSizeDefault];
@@ -376,9 +377,10 @@ namespace ams::ldr {
             /* Validate the kernel capabilities. */
             R_TRY(TestCapability(static_cast<const util::BitPack32 *>(meta->acid_kac), meta->acid->kac_size / sizeof(util::BitPack32), static_cast<const util::BitPack32 *>(meta->aci_kac), meta->aci->kac_size / sizeof(util::BitPack32)));
 
-            /* Check if NCA is PCV or PTM */
+            /* Check if NCA is PCV, PTM or NvServices */
             g_is_pcv = meta->aci->program_id == ncm::SystemProgramId::Pcv;
             g_is_ptm = meta->aci->program_id == ncm::SystemProgramId::Ptm;
+            g_is_nvsrv = meta->aci->program_id == ncm::SystemProgramId::NvServices;
 
             /* If we have data to validate, validate it. */
             if (meta->check_verification_data) {
@@ -754,8 +756,8 @@ namespace ams::ldr {
                 /* Apply IPS patches. */
                 LocateAndApplyIpsPatchesToModule(nso_header->module_id, map_address, nso_size);
 
-                /* Apply PCV and PTM patches */
-                if (g_is_pcv) {
+                /* Apply PCV, PTM and NvServices patches */
+                if (g_is_pcv || g_is_nvsrv) {
                     const size_t text_end  = static_cast<size_t>(nso_header->text_size);
                     const size_t rx_end    = util::AlignUp(text_end, os::MemoryPageSize);
                     const size_t ro_start  = static_cast<size_t>(nso_header->ro_dst_offset);
@@ -763,8 +765,12 @@ namespace ams::ldr {
                     const uintptr_t cave   = map_address + text_end;
                     const size_t cave_size = (cave_end > text_end) ? (cave_end - text_end) : 0;
 
-                    /* module_size is used rather than nso_size to exclude the extra data section. */
-                    hoc::pcv::Patch(map_address, module_size, cave, cave_size, nso_address, arena_size ? (map_address + module_size) : 0);
+                    if (g_is_pcv) {
+                        /* module_size is used rather than nso_size to exclude the extra data section. */
+                        hoc::pcv::Patch(map_address, module_size, cave, cave_size, nso_address, arena_size ? (map_address + module_size) : 0);
+                    } else {
+                        hoc::nvsrv::Patch(map_address, module_size, text_end, cave, cave_size, nso_address);
+                    }
                 }
 
                 if (g_is_ptm) {

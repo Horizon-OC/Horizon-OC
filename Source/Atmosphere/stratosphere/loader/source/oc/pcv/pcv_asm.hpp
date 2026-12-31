@@ -72,6 +72,7 @@ namespace ams::ldr::hoc::pcv::_asm {
         constexpr Descriptor Imm16 { 5, 16};  /* MOVZ/MOVK/MOVN immediate */
         constexpr Descriptor Imm12 {10, 12};  /* ADD/SUB (immediate) */
         constexpr Descriptor Imm19 { 5, 19};  /* B.cond / CBZ / CBNZ immediate */
+        constexpr Descriptor Imm14 { 5, 14};  /* TBZ / TBNZ immediate */
         constexpr Descriptor Imm26 { 0, 26};  /* B / BL immediate */
 
         constexpr Descriptor ImmAdrpHi { 5, 19};
@@ -84,6 +85,7 @@ namespace ams::ldr::hoc::pcv::_asm {
         constexpr Descriptor Barrier { 8, 4};  /* DSB/DMB option (CRm) */
         constexpr Descriptor Off8  {10, 12, 3};  /* 64-bit LDR/STR */
 
+        constexpr Descriptor PairOff4  {15, 7, 2};  /* W pairs */
         constexpr Descriptor PairOff8  {15, 7, 3};  /* X pairs */
         constexpr Descriptor PairOff16 {15, 7, 4};  /* Q pairs */
     }
@@ -124,11 +126,14 @@ namespace ams::ldr::hoc::pcv::_asm {
         constexpr u32 AndImm64      = 0x92400000;
         constexpr u32 Ubfm32        = 0x53000000; /* UBFIZ/UBFX/LSL aliases */
         constexpr u32 OrrShifted32  = 0x2A000000;
+        constexpr u32 Bic32         = 0x0A200000;
         constexpr u32 OrrShifted64  = 0xAA000000;
         constexpr u32 SubsShifted32 = 0x6B000000;
 
         constexpr u32 Csel32        = 0x1A800000;
+        constexpr u32 Csinc32       = 0x1A800400;
         constexpr u32 Madd32        = 0x1B000000;
+        constexpr u32 Umaddl        = 0x9BA00000;
 
         constexpr u32 LdrbImm       = 0x39400000;
         constexpr u32 StrbImm       = 0x39000000;
@@ -139,6 +144,8 @@ namespace ams::ldr::hoc::pcv::_asm {
         constexpr u32 LdrPreImm64   = 0xF8400C00; /* LDR (pre-index): bits 11:10 fixed */
         constexpr u32 StrImm64      = 0xF9000000;
 
+        constexpr u32 LdpImm32      = 0x29400000;
+        constexpr u32 LdpImm64      = 0xA9400000;
         constexpr u32 StpImm64      = 0xA9000000;
         constexpr u32 StpPreImm64   = 0xA9800000;
         constexpr u32 StpImmQ       = 0xAD000000;
@@ -147,8 +154,10 @@ namespace ams::ldr::hoc::pcv::_asm {
         constexpr u32 Bl            = 0x94000000;
         constexpr u32 BCond         = 0x54000000;
         constexpr u32 Cbz           = 0x34000000;
+        constexpr u32 Tbz           = 0x36000000; /* Bit 0 */
         constexpr u32 Br            = 0xD61F0000;
 
+        constexpr u32 Adr           = 0x10000000;
         constexpr u32 Adrp          = 0x90000000;
         constexpr u32 Svc           = 0xD4000001;
 
@@ -227,6 +236,15 @@ namespace ams::ldr::hoc::pcv::_asm {
 
     constexpr u32 Retarget19(u32 ins, uintptr_t pc, uintptr_t target) {
         return Set(ins, field::Imm19, static_cast<u32>((static_cast<s64>(target) - static_cast<s64>(pc)) >> 2));
+    }
+
+    constexpr uintptr_t Target14(u32 ins, uintptr_t pc) {
+        return static_cast<uintptr_t>(static_cast<s64>(pc) + SignExtend(static_cast<u64>(Get(ins, field::Imm14)) << 2, 16));
+    }
+
+    constexpr uintptr_t TargetAdr(u32 ins, uintptr_t pc) {
+        const u64 imm21 = (static_cast<u64>(Get(ins, field::ImmAdrpHi)) << 2) | Get(ins, field::ImmAdrpLo);
+        return static_cast<uintptr_t>(static_cast<s64>(pc) + SignExtend(imm21, 21));
     }
 
     constexpr uintptr_t TargetAdrp(u32 ins, uintptr_t pc) {

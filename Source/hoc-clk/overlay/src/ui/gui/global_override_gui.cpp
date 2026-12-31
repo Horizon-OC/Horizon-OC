@@ -375,7 +375,7 @@ void GlobalOverrideGui::listUI()
     #if IS_MINIMAL == 0
         ValueThresholds lcdThresholds(60, 65);
         if(configList.values[HocClkConfigValue_OverwriteRefreshRate])
-            this->addModuleListItemValue(HocClkModule_Display, "Display", IsAula() ? 45 : 40, configList.values[HocClkConfigValue_MaxDisplayClockH], 1, " Hz", 1, 0, lcdThresholds);
+            this->addModuleListItemValue(HocClkModule_Display, "Display", IsAula() ? 45 : 40, limitHandheldRate(configList.values[HocClkConfigValue_MaxDisplayClockH]), 1, " Hz", 1, 0, lcdThresholds);
     #endif
 
     this->addGovernorSection();

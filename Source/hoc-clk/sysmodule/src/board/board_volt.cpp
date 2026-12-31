@@ -795,6 +795,10 @@ namespace board {
 
 
     void InitializeCpuLut(bool kip) {
+        if (GetSocType() != HocClkSocType_Mariko) {
+            return;
+        }
+
         if (kip) {
             LutSize = 64; /* Account for patched LUT by KIP */
         }
@@ -854,7 +858,12 @@ namespace board {
 
         return baseVolt;
     }
+
     void ApplyCpuMinVolt(u32 vmin, bool force) {
+        if (GetSocType() != HocClkSocType_Mariko) {
+            return;
+        }
+
         if(!force) {
             if (!cpuVoltData.initialized || (vmin == cpuVoltData.lastVmin)) {
                 return;

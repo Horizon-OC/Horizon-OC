@@ -367,7 +367,7 @@ void AppProfileGui::addProfileUI(HocClkProfile profile)
 
         if(configList.values[HocClkConfigValue_OverwriteRefreshRate]) {
             if(profile != HocClkProfile_Docked) {
-                this->addModuleListItemValue(profile, HocClkModule_Display, "Display", IsAula() ? 45 : 40, configList.values[HocClkConfigValue_MaxDisplayClockH],  1, " Hz", 1, 0, lcdThresholds);
+                this->addModuleListItemValue(profile, HocClkModule_Display, "Display", IsAula() ? 45 : 40, limitHandheldRate(configList.values[HocClkConfigValue_MaxDisplayClockH]),  1, " Hz", 1, 0, lcdThresholds);
             } else {
                 if(IsAula() && this->context->isSysDockInstalled) {
                     std::vector<NamedValue> dockedFreqs = {

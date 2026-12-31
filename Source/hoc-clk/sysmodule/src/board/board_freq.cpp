@@ -94,6 +94,7 @@ namespace board {
         bool usesGovenor = module > HocClkModule_MEM;
 
         if (module == HocClkModule_Display) {
+            display::SetHandheldLineBreakPoint(file::config::GetConfigValue(HocClkConfigValue_DisplayLineBreakPoint));
             display::SetRate(hz);
             return;
         }

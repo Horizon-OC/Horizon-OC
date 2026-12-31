@@ -98,6 +98,14 @@ namespace board {
             rc = pscPmModuleGetRequest(&s_pscModule, &state, &flags);
             if (R_SUCCEEDED(rc)) {
                 tsensor::SetSocthermAllowed(state == PscPmState_Awake);
+
+                /* required to avoid a race */
+                if (state == PscPmState_Awake) {
+                    display::Resume();
+                } else if (state == PscPmState_ReadySleep || state == PscPmState_ReadyShutdown) {
+                    display::Suspend();
+                }
+
                 if (state == PscPmState_ReadyAwaken) {
                     i2c::wdt::ResetWdtEnableState();
                     i2c::wdt::Pet();
@@ -263,6 +271,7 @@ namespace board {
         display::DisplayRefreshConfig cfg = { .clkVirtAddr = clkVirtAddr,
                                               .dsiVirtAddr = dsiVirtAddr,
                                               .isLite = (GetConsoleType() == HocClkConsoleType_Hoag),
+                                              .isAula = (GetConsoleType() == HocClkConsoleType_Aula),
                                               .isRetroSUPER = false };
         display::Initialize(&cfg);
 
@@ -276,7 +285,7 @@ namespace board {
         rc = pscmGetPmModule(&s_pscModule, PscModuleId, pscDependencies, sizeof(pscDependencies) / sizeof(u32), true);
         ASSERT_RESULT_OK(rc, "pscmGetPmModule");
 
-        rc = threadCreate(&s_pscThread, PscThreadFunc, nullptr, NULL, 0x1000, 0x10, 3);
+        rc = threadCreate(&s_pscThread, PscThreadFunc, nullptr, NULL, 0x2000, 0x10, 3);
         ASSERT_RESULT_OK(rc, "threadCreate");
 
         rc = threadStart(&s_pscThread);
